@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceForge AI - Batch Face Classification | PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ground: #09090b;
+      --bg-surface: rgba(24, 24, 27, 0.72);
+      --bg-elevated: #18181b;
+      --bg-deep: #0c0c0f;
+      --border-subtle: #27272a;
+      --border-strong: #3f3f46;
+      --ink-100: #f4f4f5;
+      --ink-200: #e4e4e7;
+      --ink-300: #d4d4d8;
+      --ink-400: #a1a1aa;
+      --ink-500: #71717a;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.08);
+      --emerald-border: rgba(16, 185, 129, 0.24);
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.08);
+      --rose-border: rgba(244, 63, 94, 0.24);
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100dvh;
+      background: var(--bg-ground);
+      color: var(--ink-100);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible { outline: 2px solid var(--ink-200); outline-offset: 2px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid #18181b;
+      background: rgba(9, 9, 11, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #f4f4f5;
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .brand h1 span { color: var(--ink-500); font-weight: 600; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--ink-200);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: #27272a; border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+    }
+    .btn-primary:hover:not(:disabled) { background: #ffffff; }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.16); }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .col-stack { display: flex; flex-direction: column; gap: 20px; }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid #1f1f23;
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.85rem;
+      color: var(--ink-500);
+      margin-bottom: 18px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-subtle);
+      border-radius: 16px;
+      padding: 36px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(9, 9, 11, 0.45);
+    }
+
+    .dropzone:hover, .dropzone.drag-active {
+      border-color: var(--ink-300);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .dropzone.is-busy { opacity: 0.55; pointer-events: none; }
+
+    .dz-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-400);
+    }
+
+    .dz-title { font-size: 0.94rem; font-weight: 600; color: var(--ink-200); }
+    .dz-hint { font-size: 0.78rem; color: var(--ink-500); }
+
+    .demo-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .demo-note {
+      font-size: 0.78rem;
+      color: var(--ink-500);
+      font-family: var(--font-mono);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-wrap.show { display: flex; }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-400);
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #f4f4f5;
+      transition: width 0.25s ease;
+    }
+
+    /* System Status */
+    .status-heading {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-500);
+      margin-bottom: 14px;
+    }
+
+    .status-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+    }
+
+    .status-key { color: var(--ink-400); }
+    .status-val { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink-200); display: inline-flex; align-items: center; gap: 6px; }
+    .status-val.online { color: var(--emerald); }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: pulse 1.8s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* History Column */
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .history-title-wrap { display: flex; align-items: center; gap: 9px; }
+    .history-title-wrap h2 { font-size: 1.08rem; font-weight: 700; }
+
+    .filter-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .fpill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--ink-400);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
+    .fpill.active { background: #f4f4f5; color: #09090b; border-color: #f4f4f5; font-weight: 600; }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 580px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .h-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .h-card:hover { transform: translateX(3px); }
+    .h-card.success { background: var(--emerald-bg); border-color: rgba(16, 185, 129, 0.18); }
+    .h-card.success:hover { border-color: rgba(16, 185, 129, 0.4); }
+    .h-card.error { background: var(--rose-bg); border-color: rgba(244, 63, 94, 0.18); }
+    .h-card.error:hover { border-color: rgba(244, 63, 94, 0.4); }
+
+    .h-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .h-meta { min-width: 0; }
+    .h-name { font-size: 0.88rem; font-weight: 600; color: var(--ink-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .h-sub { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-family: var(--font-mono); font-size: 0.7rem; }
+    .st-tag { font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .st-tag.success { color: var(--emerald); }
+    .st-tag.error { color: var(--rose); }
+    .st-time { color: var(--ink-500); }
+
+    .h-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .h-score { text-align: right; }
+    .h-label { font-size: 0.78rem; font-weight: 600; color: var(--ink-200); }
+    .h-conf { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-500); }
+
+    .st-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .st-icon.success { background: rgba(16, 185, 129, 0.14); color: var(--emerald); }
+    .st-icon.error { background: rgba(244, 63, 94, 0.14); color: var(--rose); }
+
+    .empty-box {
+      padding: 56px 20px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 16px;
+      text-align: center;
+      color: var(--ink-500);
+      font-size: 0.88rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #18181b;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .modal-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-head h3 { font-size: 1.04rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pill-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .pill-status.success { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .pill-status.error { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: 11px; padding: 11px 13px; }
+    .stat-box small { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-500); text-transform: uppercase; margin-bottom: 4px; }
+    .stat-box strong { font-size: 0.9rem; color: var(--ink-200); }
+
+    footer {
+      border-top: 1px solid #18181b;
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-500);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-inner strong { color: var(--ink-200); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: #18181b;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-100);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .h-score { display: none; }
+      .footer-inner { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </div>
+        <h1>FaceForge<span>AI</span></h1>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="exportBtn">Save Results</button>
+        <button type="button" class="btn btn-danger" id="clearBtn">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column -->
+    <div class="col-stack">
+      <section class="panel">
+        <h2 class="panel-title">Classification Queue</h2>
+        <p class="panel-sub">Upload JPG/PNG images to run simulated batch face classification.</p>
+
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload images for face classification">
+          <div class="dz-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="dz-title" id="dzTitle">Click or drag images here</p>
+          <p class="dz-hint">Supports JPG, PNG, and WEBP (Client-Side Simulation)</p>
+        </div>
+
+        <div class="demo-row">
+          <span class="demo-note">No images handy?</span>
+          <button type="button" class="btn btn-primary" id="demoBatchBtn">Run Sample Batch (4)</button>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-meta">
+            <span>Processing Batch...</span>
+            <span id="progressText">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3 class="status-heading">System Status</h3>
+        <div class="status-list">
+          <div class="status-row">
+            <span class="status-key">Engine</span>
+            <span class="status-val online"><span class="pulse-dot" aria-hidden="true"></span>Online (Static Sim)</span>
+          </div>
+          <div class="status-row">
+            <span class="status-key">Storage</span>
+            <span class="status-val">Browser LocalStorage</span>
+          </div>
+          <div class="status-row">
+            <span class="status-key">Total Processed</span>
+            <span class="status-val" id="statTotal">0</span>
+          </div>
+          <div class="status-row">
+            <span class="status-key">Success Rate</span>
+            <span class="status-val" id="statRate">0%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column -->
+    <section>
+      <div class="history-top">
+        <div class="history-title-wrap">
+          <h2>Detection History</h2>
+        </div>
+        <div class="filter-pills" role="tablist" aria-label="Filter detection history">
+          <button type="button" class="fpill active" data-filter="all">All</button>
+          <button type="button" class="fpill" data-filter="success">Success</button>
+          <button type="button" class="fpill" data-filter="error">Error</button>
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-preview" id="modalPreview"></div>
+      <div class="modal-body">
+        <div class="modal-head">
+          <h3 id="modalName">sample.jpg</h3>
+          <span class="pill-status success" id="modalStatus">success</span>
+        </div>
+        <div class="modal-grid">
+          <div class="stat-box">
+            <small>Label</small>
+            <strong id="modalLabel">Wajah Dikenali</strong>
+          </div>
+          <div class="stat-box">
+            <small>Confidence</small>
+            <strong id="modalConf">95.2%</strong>
+          </div>
+        </div>
+        <div class="stat-box">
+          <small>Message</small>
+          <strong id="modalMsg" style="font-weight:500;color:var(--ink-300);">Deteksi berhasil.</strong>
+        </div>
+        <button type="button" class="btn btn-primary" id="modalCloseBtn" style="width:100%;padding:11px;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>FaceForge AI · Static Client-Side Preview</span>
+      <span>PyLabs Template · Credit by <strong>PyForgeDev</strong></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "faceforge_history_v1";
+
+    function makeAvatarSvg(bg, ring, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+        <rect width="320" height="200" fill="${bg}"/>
+        <circle cx="160" cy="84" r="34" fill="${ring}" opacity="0.24"/>
+        <circle cx="160" cy="78" r="22" fill="${ring}"/>
+        <path d="M118 156 C118 124, 202 124, 202 156" fill="${ring}" opacity="0.85"/>
+        <rect x="116" y="42" width="88" height="94" rx="10" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="160" y="184" text-anchor="middle" fill="#a1a1aa" font-family="monospace" font-size="11">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const INITIAL_SEED = [
+      {
+        id: "seed-1",
+        fileName: "portrait_studio_01.jpg",
+        status: "success",
+        label: "Wajah Dikenali",
+        confidence: 0.96,
+        message: "Deteksi berhasil dengan pencahayaan optimal.",
+        imageUrl: makeAvatarSvg("#0f172a", "#38bdf8", "SCAN_OK · 96%"),
+        timestamp: Date.now() - 180000
+      },
+      {
+        id: "seed-2",
+        fileName: "id_card_crop_02.png",
+        status: "success",
+        label: "Wajah Dikenali",
+        confidence: 0.91,
+        message: "Deteksi berhasil. Rasio bingkai wajah sesuai standar.",
+        imageUrl: makeAvatarSvg("#111827", "#a78bfa", "SCAN_OK · 91%"),
+        timestamp: Date.now() - 120000
+      },
+      {
+        id: "seed-3",
+        fileName: "blurry_frame_03.jpg",
+        status: "error",
+        label: "null",
+        confidence: 0,
+        message: "Gambar terlalu buram atau wajah tidak ditemukan.",
+        imageUrl: makeAvatarSvg("#1f1215", "#fb7185", "NO_FACE_FOUND"),
+        timestamp: Date.now() - 60000
+      }
+    ];
+
+    let history = [];
+    let activeFilter = "all";
+    let isProcessing = false;
+
+    const els = {
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      demoBatchBtn: document.getElementById("demoBatchBtn"),
+      progressWrap: document.getElementById("progressWrap"),
+      progressText: document.getElementById("progressText"),
+      progressFill: document.getElementById("progressFill"),
+      statTotal: document.getElementById("statTotal"),
+      statRate: document.getElementById("statRate"),
+      historyList: document.getElementById("historyList"),
+      exportBtn: document.getElementById("exportBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      modalBackdrop: document.getElementById("modalBackdrop"),
+      modalPreview: document.getElementById("modalPreview"),
+      modalName: document.getElementById("modalName"),
+      modalStatus: document.getElementById("modalStatus"),
+      modalLabel: document.getElementById("modalLabel"),
+      modalConf: document.getElementById("modalConf"),
+      modalMsg: document.getElementById("modalMsg"),
+      modalCloseBtn: document.getElementById("modalCloseBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function saveHistory() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 40))); } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            history = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      history = [...INITIAL_SEED];
+    }
+
+    function render() {
+      const total = history.length;
+      const okCount = history.filter(i => i.status === "success").length;
+      els.statTotal.textContent = String(total);
+      els.statRate.textContent = total ? Math.round((okCount / total) * 100) + "%" : "0%";
+      els.exportBtn.disabled = okCount === 0;
+      els.clearBtn.disabled = total === 0;
+
+      const filtered = activeFilter === "all" ? history : history.filter(i => i.status === activeFilter);
+      if (filtered.length === 0) {
+        els.historyList.innerHTML = `<div class="empty-box">No history records found for this filter.</div>`;
+        return;
+      }
+
+      els.historyList.innerHTML = filtered.map(item => `
+        <div class="h-card ${item.status}" data-id="${escapeHtml(item.id)}">
+          <div class="h-left">
+            <div class="thumb"><img src="${item.imageUrl}" alt="${escapeHtml(item.fileName)}"></div>
+            <div class="h-meta">
+              <p class="h-name">${escapeHtml(item.fileName)}</p>
+              <div class="h-sub">
+                <span class="st-tag ${item.status}">${item.status}</span>
+                <span class="st-time">${new Date(item.timestamp).toLocaleTimeString()}</span>
+              </div>
+            </div>
+          </div>
+          <div class="h-right">
+            ${item.status === "success" ? `
+              <div class="h-score">
+                <p class="h-label">${escapeHtml(item.label)}</p>
+                <p class="h-conf">${Math.round(item.confidence * 100)}% Match</p>
+              </div>` : ""}
+            <div class="st-icon ${item.status}" aria-hidden="true">
+              ${item.status === "success"
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      els.historyList.querySelectorAll(".h-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const found = history.find(h => h.id === card.dataset.id);
+          if (found) openModal(found);
+        });
+      });
+    }
+
+    function openModal(item) {
+      els.modalPreview.innerHTML = `<img src="${item.imageUrl}" alt="${escapeHtml(item.fileName)}"><button type="button" class="modal-x" id="modalXBtn" aria-label="Close modal">&times;</button>`;
+      els.modalName.textContent = item.fileName;
+      els.modalStatus.textContent = item.status;
+      els.modalStatus.className = "pill-status " + item.status;
+      els.modalLabel.textContent = item.label;
+      els.modalConf.textContent = (item.confidence * 100).toFixed(1) + "%";
+      els.modalMsg.textContent = item.message;
+      els.modalBackdrop.classList.add("open");
+      document.getElementById("modalXBtn").addEventListener("click", closeModal);
+    }
+
+    function closeModal() {
+      els.modalBackdrop.classList.remove("open");
+    }
+
+    function simulateClassify(fileName, imageUrl) {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const ok = Math.random() < 0.75;
+          resolve({
+            id: "ff-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            fileName,
+            status: ok ? "success" : "error",
+            label: ok ? "Wajah Dikenali" : "null",
+            confidence: ok ? Number((0.85 + Math.random() * 0.14).toFixed(2)) : 0,
+            message: ok ? "Deteksi berhasil." : "Gambar terlalu buram atau wajah tidak ditemukan.",
+            imageUrl,
+            timestamp: Date.now()
+          });
+        }, 380);
+      });
+    }
+
+    async function runBatch(items) {
+      if (isProcessing || !items.length) return;
+      isProcessing = true;
+      els.dropzone.classList.add("is-busy");
+      els.demoBatchBtn.disabled = true;
+      els.progressWrap.classList.add("show");
+
+      for (let i = 0; i < items.length; i++) {
+        els.progressText.textContent = `${i} / ${items.length}`;
+        els.progressFill.style.width = `${(i / items.length) * 100}%`;
+        const res = await simulateClassify(items[i].name, items[i].url);
+        history = [res, ...history];
+        saveHistory();
+        render();
+      }
+
+      els.progressText.textContent = `${items.length} / ${items.length}`;
+      els.progressFill.style.width = "100%";
+      setTimeout(() => {
+        isProcessing = false;
+        els.dropzone.classList.remove("is-busy");
+        els.demoBatchBtn.disabled = false;
+        els.progressWrap.classList.remove("show");
+        showToast(`Processed ${items.length} image(s)`);
+      }, 350);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList).filter(f => /^image\//.test(f.type));
+      if (!files.length) {
+        showToast("Please select JPG, PNG, or WEBP images");
+        return;
+      }
+      const items = [];
+      for (const f of files) {
+        items.push({ name: f.name, url: await readFileAsDataUrl(f) });
+      }
+      runBatch(items);
+    }
+
+    els.dropzone.addEventListener("click", () => els.fileInput.click());
+    els.dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); els.fileInput.click(); } });
+    els.fileInput.addEventListener("change", e => { handleFiles(e.target.files); els.fileInput.value = ""; });
+
+    els.dropzone.addEventListener("dragover", e => { e.preventDefault(); els.dropzone.classList.add("drag-active"); });
+    els.dropzone.addEventListener("dragleave", () => els.dropzone.classList.remove("drag-active"));
+    els.dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      els.dropzone.classList.remove("drag-active");
+      handleFiles(e.dataTransfer.files);
+    });
+
+    els.demoBatchBtn.addEventListener("click", () => {
+      const n = history.length + 1;
+      const samples = [
+        { name: `sample_portrait_${n}.jpg`, url: makeAvatarSvg("#0f172a", "#22d3ee", "BATCH_01") },
+        { name: `sample_profile_${n + 1}.png`, url: makeAvatarSvg("#13111c", "#818cf8", "BATCH_02") },
+        { name: `sample_avatar_${n + 2}.jpg`, url: makeAvatarSvg("#0e1a17", "#34d399", "BATCH_03") },
+        { name: `sample_lowlight_${n + 3}.jpg`, url: makeAvatarSvg("#1c1215", "#f43f5e", "BATCH_04") }
+      ];
+      runBatch(samples);
+    });
+
+    document.querySelectorAll(".fpill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".fpill").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    els.exportBtn.addEventListener("click", () => {
+      const okItems = history.filter(i => i.status === "success").map(({ fileName, label, confidence, message, timestamp }) => ({
+        fileName, label, confidence, message, timestamp
+      }));
+      if (!okItems.length) return;
+      const blob = new Blob([JSON.stringify(okItems, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `faceforge-results-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${okItems.length} result(s) to JSON`);
+    });
+
+    els.clearBtn.addEventListener("click", () => {
+      history = [];
+      saveHistory();
+      render();
+      showToast("Detection history cleared");
+    });
+
+    els.modalCloseBtn.addEventListener("click", closeModal);
+    els.modalBackdrop.addEventListener("click", e => { if (e.target === els.modalBackdrop) closeModal(); });
+
+    loadHistory();
+    render();
+  </script>
+</body>
+</html>

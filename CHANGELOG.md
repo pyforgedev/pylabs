@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `labs/projects/daily-quote`: the app moved to `app.html`; `index.html` is now a preview shell with device widths and a **Download This Template** button.
 
 ### Added
+- `labs/projects/faceforge-ai`: single-file batch face classification demo (multi-image upload, classification queue, detection history, detail modal) with preview shell; full source ZIP linked from the lab README.
 - `labs/projects/daily-quote`: single-file Daily Quote app (DummyJSON quotes with local fallback, history in `localStorage`, clipboard copy, `.txt`/`.pdf` export, dark/light theme).
 - `labs/templates/error-pages`: two single-file error page templates (`error-01-glass-terminal`, `error-02-orbital-mascot`) with a preview gallery and direct page-hosted downloads.
 - `labs/templates/portfolio`: four single-file portfolio templates (`portfolio-01-midnight-dev`, `portfolio-02-dark-studio`, `portfolio-03-carbon-lime`, `portfolio-04-obsidian-wire`) with a preview gallery and direct page-hosted downloads.
