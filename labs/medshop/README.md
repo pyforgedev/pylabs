@@ -6,7 +6,7 @@ This folder ships an interactive static preview of every page. The full source i
 
 | | |
 |---|---|
-| Preview | [`index.html`](index.html) — open in a browser, no server needed |
+| Preview | [Live preview](https://pyforgedev.github.io/pylabs/) · [`index.html`](index.html) — self-contained, no server needed |
 | Download | [medshop-template.zip (Google Drive)](https://drive.google.com/file/d/1a_gNp4FaPXU_w4FgHTxaBymXxKREH_w_/view?usp=drive_link) |
 | Stack | PHP, MySQL, vanilla CSS/JS, Docker Compose |
 | Source | `medshop-template/` inside the ZIP |
