@@ -1,986 +1,162 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate, log, and export quotes. A minimal daily quote runtime.">
-  <meta name="theme-color" content="#0a0f0d">
-  <title>Daily Quote - Generate, Log &amp; Export | PyLabs</title>
+  <title>PyLabs | Daily Quote App Preview</title>
+  <meta name="description" content="Preview the PyLabs Daily Quote app: generate, log, and export quotes.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      color-scheme: dark;
-      --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-      --font-sans: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
-      --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-
-      --color-primary: #2fd6a1;
-      --color-primary-soft: #6fe4c0;
-      --color-primary-deep: #17b184;
-      --color-on-primary: #06130e;
-      --color-danger: #ef6b6b;
-      --color-danger-soft: #ff8a8a;
-      --color-focus: #2fd6a1;
-
-      --color-canvas: #0a0f0d;
-      --color-surface: #101614;
-      --color-surface-hover: #16201c;
-      --color-text-primary: #dbe6e2;
-      --color-text-strong: #f2f7f5;
-      --color-text-secondary: #9aa9a4;
-      --color-text-muted: #66756f;
-      --color-border: #202b27;
-      --color-border-strong: #2d3b36;
-
-      --color-glow: rgba(47, 214, 161, 0.12);
-      --color-glow-strong: rgba(47, 214, 161, 0.26);
-      --shadow-btn: 0 12px 28px -14px var(--color-glow-strong);
-      --radius-card: 14px;
-      --radius-control: 8px;
-    }
-
-    :root[data-theme="light"] {
-      color-scheme: light;
-      --color-primary: #0a7f5e;
-      --color-primary-soft: #0fa171;
-      --color-primary-deep: #076148;
-      --color-on-primary: #f2fbf8;
-      --color-danger: #d64545;
-      --color-danger-soft: #b93434;
-      --color-focus: #0a7f5e;
-
-      --color-canvas: #f2f4f1;
-      --color-surface: #ffffff;
-      --color-surface-hover: #f4f7f4;
-      --color-text-primary: #24322c;
-      --color-text-strong: #0f1714;
-      --color-text-secondary: #4a5a53;
-      --color-text-muted: #6b7a74;
-      --color-border: #dde4df;
-      --color-border-strong: #c4cec8;
-
-      --color-glow: rgba(10, 127, 94, 0.08);
-      --color-glow-strong: rgba(10, 127, 94, 0.2);
-      --shadow-btn: 0 12px 28px -16px var(--color-glow-strong);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    p, blockquote, figure, h1, h2, h3, h4, h5, h6 { margin: 0; }
-    ul, ol { margin: 0; padding: 0; list-style: none; }
-    a { text-decoration: none; }
-    svg { display: block; }
-
-    html {
-      background: var(--color-canvas);
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-width: 320px;
-      min-height: 100dvh;
-      margin: 0;
-      background: var(--color-canvas);
-      color: var(--color-text-primary);
-      font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
-    }
-
-    button { font: inherit; cursor: pointer; }
-    button:disabled { cursor: not-allowed; opacity: 0.55; }
-    button:focus-visible, a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-
-    .app-shell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-      background: var(--color-canvas);
-    }
-
-    .app-shell::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(720px 480px at 8% -6%, var(--color-glow), transparent 70%),
-        radial-gradient(640px 420px at 92% 12%, var(--color-glow), transparent 70%);
-    }
-
-    .app-shell::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0.045;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Navigation */
-    .nav-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      border-bottom: 1px solid var(--color-border);
-      background: color-mix(in srgb, var(--color-canvas) 84%, transparent);
-      backdrop-filter: blur(14px) saturate(1.3);
-      -webkit-backdrop-filter: blur(14px) saturate(1.3);
-      padding: 12px clamp(20px, 4vw, 32px);
-    }
-
-    .nav-bar__brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--color-text-primary);
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .nav-bar__mark {
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-      color: var(--color-primary);
-    }
-
-    .nav-bar__actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-bar__meta {
-      color: var(--color-text-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-control);
-      background: var(--color-surface);
-      color: var(--color-text-secondary);
-      transition: all 220ms var(--ease-out);
-    }
-
-    .theme-toggle:hover { border-color: var(--color-primary); color: var(--color-primary); }
-    .theme-toggle:active { transform: scale(0.94); }
-
-    .theme-toggle__icons { position: relative; display: block; width: 16px; height: 16px; }
-    .theme-toggle__icon { position: absolute; inset: 0; transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
-
-    :root[data-theme="light"] .theme-toggle__icon--sun { opacity: 1; transform: rotate(0deg) scale(1); }
-    :root[data-theme="light"] .theme-toggle__icon--moon { opacity: 0; transform: rotate(-70deg) scale(0.6); }
-    :root[data-theme="dark"] .theme-toggle__icon--sun { opacity: 0; transform: rotate(70deg) scale(0.6); }
-    :root[data-theme="dark"] .theme-toggle__icon--moon { opacity: 1; transform: rotate(0deg) scale(1); }
-
-    /* Main Container */
-    main {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: clamp(32px, 5vw, 56px) clamp(18px, 4vw, 28px) 64px;
-      display: flex;
-      flex-direction: column;
-      gap: 44px;
-    }
-
-    .eyebrow {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--color-primary);
-      margin-bottom: 8px;
-    }
-
-    .page-heading h1 {
-      font-size: clamp(1.65rem, 3.8vw, 2.25rem);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: var(--color-text-strong);
-      line-height: 1.18;
-    }
-
-    .hero-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-card);
-      transition: border-color 220ms var(--ease-out), background-color 220ms var(--ease-out);
-    }
-
-    .quote-hero {
-      padding: clamp(26px, 4.5vw, 40px);
-      min-height: 210px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
-
-    .quote-hero__text {
-      font-family: var(--font-serif);
-      font-size: clamp(1.38rem, 3vw, 1.92rem);
-      font-weight: 500;
-      line-height: 1.45;
-      color: var(--color-text-strong);
-      letter-spacing: -0.012em;
-      margin-bottom: 18px;
-    }
-
-    .quote-hero__footer {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: #05070C; color: #F8FAFC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+    .toolbar {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding: 10px 16px;
+      background: #0B101D;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-wrap: wrap;
     }
-
-    .quote-hero__author {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--color-text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .quote-hero__author::before {
-      content: "";
-      display: inline-block;
-      width: 18px;
-      height: 1.5px;
-      background: var(--color-primary);
-    }
-
-    .quote-copy-btn {
+    .left-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pylabs-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--color-border);
-      background: transparent;
-      color: var(--color-text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      transition: all 180ms var(--ease-out);
-    }
-
-    .quote-copy-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
-
-    /* Skeleton */
-    .quote-skeleton { display: flex; flex-direction: column; gap: 12px; }
-    .quote-skeleton__line {
-      height: 20px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, var(--color-border) 25%, var(--color-surface-hover) 50%, var(--color-border) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.2s infinite linear;
-    }
-    .quote-skeleton__line--md { width: 68%; }
-    .quote-skeleton__author { width: 130px; height: 14px; margin-top: 8px; border-radius: 6px; background: var(--color-border); }
-
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .quote-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 12px 22px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--color-primary);
-      background: var(--color-primary);
-      color: var(--color-on-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
       font-weight: 600;
-      font-size: 14.5px;
-      box-shadow: var(--shadow-btn);
-      transition: all 200ms var(--ease-out);
+      color: #E2E8F0;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      text-decoration: none;
     }
-
-    .btn-primary:hover { background: var(--color-primary-soft); border-color: var(--color-primary-soft); transform: translateY(-1px); }
-    .btn-primary:active { transform: scale(0.98); }
-    .btn-primary.is-spinning svg { animation: spin 0.8s linear infinite; }
-
-    .source-tag {
-      font-family: var(--font-mono);
+    .tpl-title { font-size: 13px; font-weight: 600; color: #CBD5E1; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .meta-pill {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
-      color: var(--color-text-muted);
+      color: #94A3B8;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 10px;
+      border-radius: 6px;
     }
-
-    /* History Section */
-    .history-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      border-top: 1px solid var(--color-border);
-      padding-top: 32px;
-    }
-
-    .history-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .history-toolbar__left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .format-pill {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-    }
-
-    .format-btn {
+    .vp-group { display: flex; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 8px; overflow: hidden; }
+    .vp-btn {
+      appearance: none;
       border: none;
       background: transparent;
-      color: var(--color-text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      color: #94A3B8;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 6px;
-      transition: all 160ms var(--ease-out);
+      cursor: pointer;
     }
-
-    .format-btn.active {
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-    }
-
-    .btn-outline {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: var(--radius-control);
-      border: 1px solid var(--color-border-strong);
-      background: var(--color-surface);
-      color: var(--color-text-primary);
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 180ms var(--ease-out);
-    }
-
-    .btn-outline:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-
-    .btn-danger-ghost {
+    .vp-btn.active { background: rgba(148, 163, 184, 0.2); color: #F8FAFC; }
+    .dl-btn {
+      appearance: none;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 13px;
-      border-radius: var(--radius-control);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--color-text-muted);
-      font-size: 13px;
-      font-weight: 500;
-      transition: all 180ms var(--ease-out);
+      border: 1px solid #10B981;
+      background: #059669;
+      color: #FFFFFF;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease;
     }
-
-    .btn-danger-ghost:hover:not(:disabled) {
-      color: var(--color-danger);
-      border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
-      background: color-mix(in srgb, var(--color-danger) 8%, transparent);
-    }
-
-    .history-header {
+    .dl-btn:hover { background: #10B981; }
+    .stage {
+      flex: 1 1 auto;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .history-header h2 {
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: var(--color-text-strong);
-      letter-spacing: -0.015em;
-    }
-
-    .history-count {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--color-text-muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .history-item {
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
-    }
-
-    .history-item:hover {
-      border-color: var(--color-border-strong);
-      background: var(--color-surface-hover);
-    }
-
-    .history-item__quote {
-      font-family: var(--font-serif);
-      font-size: 1rem;
-      line-height: 1.5;
-      color: var(--color-text-strong);
-      margin-bottom: 6px;
-    }
-
-    .history-item__meta {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--color-text-muted);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .history-item__author { color: var(--color-text-secondary); }
-
-    .icon-del {
-      flex: 0 0 auto;
-      width: 32px;
-      height: 32px;
-      border-radius: var(--radius-control);
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--color-text-muted);
-      display: inline-flex;
-      align-items: center;
       justify-content: center;
-      transition: all 160ms var(--ease-out);
+      align-items: stretch;
+      background: #03050A;
+      overflow: hidden;
+      padding: 0;
     }
-
-    .icon-del:hover {
-      color: var(--color-danger);
-      border-color: color-mix(in srgb, var(--color-danger) 35%, transparent);
-      background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    .stage.framed { padding: 14px; }
+    iframe#previewFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #0a0f0d;
+      transition: width 0.22s ease;
     }
-
-    .empty-state {
-      border: 1px dashed var(--color-border-strong);
-      border-radius: var(--radius-card);
-      padding: 36px 20px;
-      text-align: center;
-      color: var(--color-text-muted);
+    .stage.framed iframe#previewFrame {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
-
-    .empty-state__title {
-      font-weight: 600;
-      color: var(--color-text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .empty-state__hint { font-size: 13.5px; }
-
-    /* Footer */
-    .footer {
-      position: relative;
-      z-index: 2;
-      border-top: 1px solid var(--color-border);
-      padding: 18px clamp(20px, 4vw, 32px);
+    .preview-footer {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-family: var(--font-mono);
+      padding: 6px 16px;
+      background: #0B101D;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 11.5px;
-      color: var(--color-text-muted);
+      color: #94A3B8;
     }
-
-    .footer strong { color: var(--color-text-primary); font-weight: 600; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 80;
-      background: var(--color-surface);
-      border: 1px solid var(--color-primary);
-      color: var(--color-text-strong);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 10px 14px;
-      border-radius: var(--radius-control);
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: all 200ms var(--ease-out);
-    }
-
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 600px) {
-      .nav-bar__meta { display: none; }
-      .footer { justify-content: center; text-align: center; }
+    .preview-footer strong { color: #E2E8F0; font-weight: 600; }
+    .preview-footer a { color: #93C5FD; text-decoration: none; }
+    @media (max-width: 900px) {
+      .meta-pill, .vp-group, .pylabs-badge { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="nav-bar">
-      <a class="nav-bar__brand" href="#main-content">
-        <span class="nav-bar__mark" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
-            <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
-          </svg>
-        </span>
-        <span>Daily Quote</span>
-      </a>
-
-      <div class="nav-bar__actions">
-        <span class="nav-bar__meta">Quote Runtime</span>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme" title="Toggle color theme">
-          <span class="theme-toggle__icons" aria-hidden="true">
-            <svg class="theme-toggle__icon theme-toggle__icon--sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-            </svg>
-            <svg class="theme-toggle__icon theme-toggle__icon--moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-          </span>
-        </button>
+  <div class="shell">
+    <div class="toolbar">
+      <div class="left-group">
+        <a class="pylabs-badge" href="../../">PyLabs</a>
+        <span class="tpl-title">Daily Quote App</span>
       </div>
-    </header>
-
-    <main id="main-content">
-      <section class="hero-stack">
-        <div class="page-heading">
-          <p class="eyebrow">Daily Quote Runtime</p>
-          <h1>Generate, log, and export quotes.</h1>
+      <div class="controls">
+        <span class="meta-pill">Static HTML · 33.9 KB</span>
+        <div class="vp-group" role="group" aria-label="Viewport size">
+          <button type="button" class="vp-btn active" data-vp="100%">Desktop</button>
+          <button type="button" class="vp-btn" data-vp="768px">Tablet</button>
+          <button type="button" class="vp-btn" data-vp="390px">Mobile</button>
         </div>
-
-        <div class="card quote-hero" id="quoteHero" aria-live="polite"></div>
-
-        <div class="quote-actions">
-          <button type="button" class="btn-primary" id="generateBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
-              <path d="M21 3v5h-5"/>
-              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
-              <path d="M8 16H3v5"/>
-            </svg>
-            <span id="generateLabel">Generate New Quote</span>
-          </button>
-          <span class="source-tag" id="sourceTag">Source: Ready</span>
-        </div>
-      </section>
-
-      <section class="history-stack" aria-labelledby="historyTitle">
-        <div class="history-toolbar">
-          <div class="history-toolbar__left">
-            <div class="format-pill" role="radiogroup" aria-label="Export format">
-              <button type="button" class="format-btn active" data-fmt="txt" aria-checked="true">TXT</button>
-              <button type="button" class="format-btn" data-fmt="pdf" aria-checked="false">PDF</button>
-            </div>
-            <button type="button" class="btn-outline" id="exportBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-              </svg>
-              <span id="exportLabel">Export TXT</span>
-            </button>
-          </div>
-          <button type="button" class="btn-danger-ghost" id="clearBtn">Clear Log</button>
-        </div>
-
-        <div class="history-header">
-          <div>
-            <p class="eyebrow">History Log</p>
-            <h2 id="historyTitle">Quote Collection</h2>
-          </div>
-          <span class="history-count" id="historyCount">0 logged</span>
-        </div>
-
-        <div id="historyBody"></div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <span>&copy; 2026 Daily Quote App · v1.1.0</span>
-      <span>PyLabs Template · Credit by <strong>PyForgeDev</strong></span>
+        <a class="dl-btn" id="downloadBtn" href="app.html" download="daily-quote-app.html">Download This Template</a>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <iframe id="previewFrame" src="app.html" title="PyLabs Daily Quote App Live Preview"></iframe>
+    </div>
+    <footer class="preview-footer">
+      <span>PyLabs Live Preview · Daily Quote App</span>
+      <span>Credit by <strong>PyForgeDev</strong> · <a href="app.html" target="_blank" rel="noopener">Open in new tab</a></span>
     </footer>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
   <script>
-    const FALLBACK_QUOTES = [
-      { quote: "Simplicity is the soul of efficiency.", author: "Austin Freeman" },
-      { quote: "Make it work, make it right, make it fast.", author: "Kent Beck" },
-      { quote: "The best way to predict the future is to invent it.", author: "Alan Kay" },
-      { quote: "First, solve the problem. Then, write the code.", author: "John Johnson" },
-      { quote: "Quality is not an act, it is a habit.", author: "Aristotle" },
-      { quote: "Well begun is half done.", author: "Aristotle" },
-      { quote: "Action is the foundational key to all success.", author: "Pablo Picasso" },
-      { quote: "Done is better than perfect.", author: "Sheryl Sandberg" },
-      { quote: "Focus is a matter of deciding what things you are not going to do.", author: "John Carmack" },
-      { quote: "Small daily improvements over time lead to stunning results.", author: "Robin Sharma" },
-      { quote: "Knowledge is power, but enthusiasm pulls the switch.", author: "Ivern Ball" },
-      { quote: "What we do today can improve all our tomorrows.", author: "Ralph Marston" }
-    ];
-
-    const STORAGE_HISTORY = "daily_quote_history_v1";
-    const STORAGE_THEME = "daily_quote_theme_v1";
-
-    let history = [];
-    let currentQuote = null;
-    let exportFormat = "txt";
-    let isLoading = false;
-    let fallbackIdx = 0;
-
-    const els = {
-      root: document.documentElement,
-      themeToggle: document.getElementById("themeToggle"),
-      quoteHero: document.getElementById("quoteHero"),
-      generateBtn: document.getElementById("generateBtn"),
-      generateLabel: document.getElementById("generateLabel"),
-      sourceTag: document.getElementById("sourceTag"),
-      exportBtn: document.getElementById("exportBtn"),
-      exportLabel: document.getElementById("exportLabel"),
-      clearBtn: document.getElementById("clearBtn"),
-      historyCount: document.getElementById("historyCount"),
-      historyBody: document.getElementById("historyBody"),
-      toast: document.getElementById("toast")
-    };
-
-    let toastTimer = null;
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2300);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatTime(iso) {
-      try {
-        const d = new Date(iso);
-        return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      } catch (e) {
-        return "";
-      }
-    }
-
-    function saveHistory() {
-      try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history)); } catch (e) {}
-    }
-
-    function loadHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_HISTORY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) history = parsed;
-        }
-      } catch (e) {}
-    }
-
-    function renderHero() {
-      if (isLoading) {
-        els.quoteHero.innerHTML = `
-          <div class="quote-skeleton" aria-hidden="true">
-            <span class="quote-skeleton__line"></span>
-            <span class="quote-skeleton__line"></span>
-            <span class="quote-skeleton__line quote-skeleton__line--md"></span>
-            <span class="quote-skeleton__author"></span>
-          </div>`;
-        return;
-      }
-      if (!currentQuote) return;
-      els.quoteHero.innerHTML = `
-        <blockquote>
-          <p class="quote-hero__text">&ldquo;${escapeHtml(currentQuote.quote)}&rdquo;</p>
-          <div class="quote-hero__footer">
-            <span class="quote-hero__author">${escapeHtml(currentQuote.author)}</span>
-            <button type="button" class="quote-copy-btn" id="copyQuoteBtn">Copy Quote</button>
-          </div>
-        </blockquote>`;
-      const copyBtn = document.getElementById("copyQuoteBtn");
-      if (copyBtn) {
-        copyBtn.addEventListener("click", () => {
-          const text = `"${currentQuote.quote}" - ${currentQuote.author}`;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast("Quote copied")).catch(() => showToast("Ready to copy"));
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand("copy"); showToast("Quote copied"); } catch (e) {}
-            ta.remove();
-          }
-        });
-      }
-    }
-
-    function renderHistory() {
-      els.historyCount.textContent = `${history.length} logged`;
-      els.exportBtn.disabled = history.length === 0;
-      els.clearBtn.disabled = history.length === 0;
-
-      if (history.length === 0) {
-        els.historyBody.innerHTML = `
-          <div class="empty-state">
-            <p class="empty-state__title">Collection is empty</p>
-            <p class="empty-state__hint">Generate a quote and it will be logged here automatically.</p>
-          </div>`;
-        return;
-      }
-
-      els.historyBody.innerHTML = `<ul class="history-list">${history.map(item => `
-        <li class="history-item">
-          <div>
-            <p class="history-item__quote">&ldquo;${escapeHtml(item.quote)}&rdquo;</p>
-            <div class="history-item__meta">
-              <span class="history-item__author">${escapeHtml(item.author)}</span>
-              <span>&middot;</span>
-              <span>${escapeHtml(formatTime(item.createdAt))}</span>
-            </div>
-          </div>
-          <button type="button" class="icon-del" data-del="${item.id}" aria-label="Delete quote" title="Delete quote">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            </svg>
-          </button>
-        </li>`).join("")}</ul>`;
-
-      els.historyBody.querySelectorAll("[data-del]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          history = history.filter(i => i.id !== btn.dataset.del);
-          saveHistory();
-          renderHistory();
-          showToast("Quote removed");
-        });
-      });
-    }
-
-    async function fetchQuote(logToHistory = true) {
-      isLoading = true;
-      els.generateBtn.disabled = true;
-      els.generateBtn.classList.add("is-spinning");
-      els.generateLabel.textContent = "Generating...";
-      renderHero();
-
-      let nextQuote = null;
-      let sourceName = "Curated Local Pool";
-
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 2400);
-        const res = await fetch("https://dummyjson.com/quotes/random", { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.quote && data.author) {
-            nextQuote = { quote: data.quote, author: data.author };
-            sourceName = "DummyJSON Live";
-          }
-        }
-      } catch (e) {}
-
-      if (!nextQuote) {
-        nextQuote = FALLBACK_QUOTES[fallbackIdx % FALLBACK_QUOTES.length];
-        fallbackIdx += 1;
-      }
-
-      currentQuote = nextQuote;
-      els.sourceTag.textContent = "Source: " + sourceName;
-      if (logToHistory) {
-        const entry = {
-          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
-          quote: nextQuote.quote,
-          author: nextQuote.author,
-          createdAt: new Date().toISOString()
-        };
-        history = [entry, ...history].slice(0, 50);
-        saveHistory();
-      }
-
-      isLoading = false;
-      els.generateBtn.disabled = false;
-      els.generateBtn.classList.remove("is-spinning");
-      els.generateLabel.textContent = "Generate New Quote";
-      renderHero();
-      renderHistory();
-    }
-
-    function buildMinimalPdf(lines) {
-      const safe = s => String(s).replace(/[^\x20-\x7E]/g, " ").replace(/([()\\])/g, "\\$1");
-      const contentLines = ["BT", "/F1 14 Tf", "50 760 Td", "(Daily Quote Collection) Tj", "/F1 10 Tf", "0 -22 Td"];
-      lines.slice(0, 32).forEach(line => {
-        contentLines.push(`(${safe(line).slice(0, 92)}) Tj`, "0 -16 Td");
-      });
-      contentLines.push("ET");
-      const stream = contentLines.join("\n");
-      const objs = [
-        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
-        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
-        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj",
-        `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`,
-        "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj"
-      ];
-      let pdf = "%PDF-1.4\n";
-      const offsets = [0];
-      objs.forEach(o => { offsets.push(pdf.length); pdf += o + "\n"; });
-      const xrefPos = pdf.length;
-      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-      offsets.slice(1).forEach(off => { pdf += String(off).padStart(10, "0") + " 00000 n \n"; });
-      pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-      return new Blob([pdf], { type: "application/pdf" });
-    }
-
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    els.generateBtn.addEventListener("click", () => fetchQuote(true));
-
-    document.querySelectorAll(".format-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        exportFormat = btn.dataset.fmt;
-        document.querySelectorAll(".format-btn").forEach(b => {
-          const active = b.dataset.fmt === exportFormat;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-checked", String(active));
-        });
-        els.exportLabel.textContent = exportFormat === "pdf" ? "Export PDF" : "Export TXT";
+    const frame = document.getElementById('previewFrame');
+    const stage = document.getElementById('stage');
+    document.querySelectorAll('.vp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vp-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const w = btn.dataset.vp;
+        frame.style.width = w;
+        stage.classList.toggle('framed', w !== '100%');
       });
     });
-
-    els.exportBtn.addEventListener("click", () => {
-      if (!history.length) return;
-      if (exportFormat === "pdf") {
-        const lines = [];
-        history.forEach((h, i) => {
-          lines.push(`${i + 1}. "${h.quote}"`);
-          lines.push(`   - ${h.author}`);
-        });
-        triggerDownload(buildMinimalPdf(lines), "daily-quotes.pdf");
-        showToast("Exported daily-quotes.pdf");
-      } else {
-        const txt = history.map((h, i) => `${i + 1}. "${h.quote}"\n   - ${h.author} (${formatTime(h.createdAt)})`).join("\n\n");
-        triggerDownload(new Blob([txt], { type: "text/plain;charset=utf-8" }), "daily-quotes.txt");
-        showToast("Exported daily-quotes.txt");
-      }
-    });
-
-    els.clearBtn.addEventListener("click", () => {
-      history = [];
-      saveHistory();
-      renderHistory();
-      showToast("Quote collection cleared");
-    });
-
-    els.themeToggle.addEventListener("click", () => {
-      const next = els.root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      els.root.setAttribute("data-theme", next);
-      try { localStorage.setItem(STORAGE_THEME, next); } catch (e) {}
-    });
-
-    // Init
-    try {
-      const savedTheme = localStorage.getItem(STORAGE_THEME);
-      if (savedTheme === "light" || savedTheme === "dark") els.root.setAttribute("data-theme", savedTheme);
-    } catch (e) {}
-
-    loadHistory();
-    if (history.length > 0) {
-      currentQuote = { quote: history[0].quote, author: history[0].author };
-      els.sourceTag.textContent = "Source: Saved Session";
-      renderHero();
-      renderHistory();
-    } else {
-      fetchQuote(true);
-    }
   </script>
 </body>
 </html>

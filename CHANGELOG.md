@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `labs/projects/daily-quote`: the app moved to `app.html`; `index.html` is now a preview shell with device widths and a **Download This Template** button.
+
 ### Added
 - `labs/projects/daily-quote`: single-file Daily Quote app (DummyJSON quotes with local fallback, history in `localStorage`, clipboard copy, `.txt`/`.pdf` export, dark/light theme).
 - `labs/templates/error-pages`: two single-file error page templates (`error-01-glass-terminal`, `error-02-orbital-mascot`) with a preview gallery and direct page-hosted downloads.

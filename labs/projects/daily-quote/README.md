@@ -4,8 +4,8 @@ Daily Quote — a single-file quote generator: fetch a random quote, keep a loca
 
 | | |
 |---|---|
-| Preview | [Live preview](https://pyforgedev.github.io/pylabs/projects/daily-quote/) |
-| Download | [index.html](https://pyforgedev.github.io/pylabs/projects/daily-quote/index.html) — single file, 33.9 KB |
+| Preview | [Live preview](https://pyforgedev.github.io/pylabs/projects/daily-quote/) — preview shell with device widths and download button |
+| App | [app.html](https://pyforgedev.github.io/pylabs/projects/daily-quote/app.html) — the single-file app itself, 33.9 KB |
 | Stack | Plain HTML/CSS/JS, Google Fonts, DummyJSON quotes API with local fallback |
 | License | MIT (see repository root `LICENSE`) |
 
@@ -20,7 +20,14 @@ Daily Quote — a single-file quote generator: fetch a random quote, keep a loca
 
 ## Download
 
-- From the live preview: the page itself is the app.
-- Direct file: [index.html (Pages)](https://pyforgedev.github.io/pylabs/projects/daily-quote/index.html) or [index.html (GitHub)](index.html)
+Use **Download This Template** in the preview toolbar (saves as `daily-quote-app.html`), or grab the file directly:
 
-Open `index.html` in a browser, or deploy it as-is to GitHub Pages, Netlify, or Vercel.
+- [app.html (Pages)](https://pyforgedev.github.io/pylabs/projects/daily-quote/app.html)
+- [app.html (GitHub)](app.html)
+
+Open the file in a browser, or deploy it as-is to GitHub Pages, Netlify, or Vercel.
+
+## Files
+
+- `index.html` — preview shell (toolbar, viewport toggle, download button)
+- `app.html` — the app; this is the file you download and deploy
