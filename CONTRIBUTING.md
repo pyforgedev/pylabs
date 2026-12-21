@@ -21,9 +21,10 @@ pylabs/
 2. If the lab has Python code: add a `pyproject.toml` with `name = "<name>"` and `requires-python = ">=3.12"`, put code in `src/<package>/` and tests in `tests/`.
    Non-Python labs (static previews, PHP, etc.) need no `pyproject.toml`; add them to `exclude` in the root `pyproject.toml` so the uv workspace skips them.
 3. If the lab has a static preview at `index.html`, the Pages workflow publishes it at `https://pyforgedev.github.io/pylabs/<path>/` automatically.
-4. Add a `README.md` in the lab folder and a row in the root `README.md` Labs table.
-5. Run `uv sync` from the repo root after adding a Python lab.
-6. Add a line under `[Unreleased]` in `CHANGELOG.md`.
+4. Downloads: if the lab ships a ZIP hosted outside the repo (e.g. Google Drive), link it only from the lab README's `## Download` section. Preview buttons and the root README Labs table point to the lab README (`<path>#download`), never straight to Drive.
+5. Add a `README.md` in the lab folder and a row in the root `README.md` Labs table.
+6. Run `uv sync` from the repo root after adding a Python lab.
+7. Add a line under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Development
 

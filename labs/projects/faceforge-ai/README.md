@@ -19,12 +19,12 @@ FaceForge AI — a batch face classification demo: drop in photos, watch them mo
 
 ## Download
 
-Use **Download This Template** in the preview toolbar (saves as `faceforge-ai.html`), or grab a file directly:
+Use **Download Template** in the preview toolbar — it opens this README on GitHub, where the download links live. Or grab a file directly from here:
 
 - Single-file app: [app.html (Pages)](https://pyforgedev.github.io/pylabs/projects/faceforge-ai/app.html) · [app.html (GitHub)](app.html)
 - Full project ZIP: [faceforge-ai.zip (Google Drive)](https://drive.google.com/file/d/1GuUv27txCP9txXF-Nth8sfe3FEeXzIBv/view?usp=sharing)
 
 ## Files
 
-- `index.html` — preview shell (toolbar, viewport toggle, download button)
+- `index.html` — preview shell (toolbar, viewport toggle, Download button → this README on GitHub)
 - `app.html` — the app; this is the file you download and deploy
