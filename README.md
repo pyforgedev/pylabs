@@ -12,6 +12,7 @@ Python labs and experiments. A small monorepo of self-contained labs, managed wi
 | Lab | Description | Preview | Source |
 |---|---|---|---|
 | [medshop](labs/medshop/) | Health-supplies storefront, PHP + MySQL, Docker-ready | [Live preview](https://pyforgedev.github.io/pylabs/medshop/) · [index.html](labs/medshop/index.html) | [Download](labs/medshop/README.md#download) |
+| [portfolio-templates](labs/portfolio-templates/) | Four single-file portfolio templates with a preview gallery | [Live gallery](https://pyforgedev.github.io/pylabs/portfolio-templates/) | [Download](labs/portfolio-templates/README.md#download) |
 
 ## Quickstart
 

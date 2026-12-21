@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alex Pratama | Carbon Lime Portfolio Template - PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ground: #090B0A;
+      --bg-surface: #111513;
+      --bg-elevated: #181E1B;
+      --border-line: rgba(236, 253, 245, 0.10);
+      --border-strong: rgba(236, 253, 245, 0.22);
+      --ink-primary: #F1F5F2;
+      --ink-secondary: #98A89F;
+      --ink-muted: #6C7B73;
+      --accent: #A3E635;
+      --accent-hover: #BEF264;
+      --accent-ink: #090B0A;
+      --err: #F87171;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --container: 1220px;
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 10, 0.92);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .topbar-inner {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .logo-slot {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--accent);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { color: var(--ink-primary); }
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Hero Bento Studio */
+    .hero {
+      min-height: calc(100dvh - 70px);
+      display: flex;
+      align-items: center;
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .hero-bento {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .hero-main-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      padding: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 460px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .hero-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.3rem, 4.4vw, 3.85rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      max-width: 18ch;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy {
+      color: var(--ink-secondary);
+      max-width: 46ch;
+      margin-bottom: 28px;
+      font-size: 1.02rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 24px;
+      margin-top: 28px;
+      border-top: 1px solid var(--border-line);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Interactive 2D Character Rig Card */
+    .mascot-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 460px;
+    }
+
+    .mascot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-ground);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .mascot-stage {
+      flex: 1;
+      margin: 18px 0;
+      background: var(--bg-ground);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mascot-svg {
+      width: 220px;
+      height: 220px;
+      transition: transform 0.2s ease;
+    }
+
+    .mascot-status {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-line);
+    }
+
+    /* Sections */
+    .section {
+      padding: 88px 0;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      color: var(--ink-secondary);
+      max-width: 52ch;
+      margin-top: 8px;
+    }
+
+    /* Project Rows (Editorial List on Home, Bento Grid on Projects) */
+    .work-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .work-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: 120px 1.2fr 1fr auto;
+      gap: 20px;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .work-row:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      border: 1px solid var(--border-line);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+    }
+
+    .badge-accent {
+      border-color: rgba(163, 230, 53, 0.45);
+      color: var(--accent);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    /* Projects Page Bento */
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .search-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      min-width: 240px;
+    }
+
+    .bento-projects {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .p-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .p-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .p-media {
+      height: 190px;
+      background: var(--bg-ground);
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .p-media-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      transition: transform 0.25s ease;
+    }
+
+    .p-card:hover .p-media-frame { transform: scale(1.02); }
+
+    .p-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .p-title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      border: 1px solid var(--border-line);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Pipeline Grid on Home */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      padding: 26px;
+    }
+
+    .panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .panel p {
+      color: var(--ink-secondary);
+      font-size: 0.94rem;
+    }
+
+    /* About & Contact */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .form-field label {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    .input-ctrl {
+      background: var(--bg-ground);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      width: 100%;
+    }
+
+    .input-ctrl:focus { border-color: var(--accent); outline: none; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(163, 230, 53, 0.1); border: 1px solid rgba(163, 230, 53, 0.45); color: var(--accent); }
+    .feedback.err { background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.45); color: var(--err); }
+
+    /* Drawer Modal */
+    .drawer-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 6, 0.82);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-bg.open { display: flex; }
+
+    .drawer {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      width: 100%;
+      max-width: 560px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 70;
+    }
+    .toast.show { opacity: 1; }
+
+    .footer {
+      padding: 34px 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: up 0.5s ease forwards;
+    }
+    @keyframes up { to { opacity: 1; transform: translateY(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; animation: none; }
+      .work-row, .p-card, .p-media-frame, .mascot-svg { transition: none; }
+    }
+
+    @media (max-width: 960px) {
+      .hero-bento, .bento-projects, .pipeline-grid, .two-col { grid-template-columns: 1fr; }
+      .work-row { grid-template-columns: 1fr; gap: 10px; }
+      .hero-main-card, .mascot-card { min-height: auto; padding: 28px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-group {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 16px;
+        right: 16px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .nav-group.open { display: flex; }
+      .mobile-toggle { display: inline-flex; }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#view-home" class="brand" data-route="home">
+        <span class="logo-slot" title="Monogram Alex Pratama">AP</span>
+        <span>alexpratama</span>
+      </a>
+
+      <nav class="nav-group" id="navGroup" aria-label="Navigasi utama">
+        <button type="button" class="nav-btn active" data-route="home">Home</button>
+        <button type="button" class="nav-btn" data-route="projects">Projects</button>
+        <button type="button" class="nav-btn" data-route="about">About</button>
+        <button type="button" class="nav-btn" data-route="contacts">Contacts</button>
+      </nav>
+
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-expanded="false" aria-controls="navGroup">Menu</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <div id="view-home" class="view active">
+      <section class="hero">
+        <div class="container hero-bento">
+          <div class="hero-main-card reveal">
+            <div>
+              <span class="eyebrow">Junior Fullstack Developer</span>
+              <h1 class="hero-h1">Fullstack solid, interaksi hidup.</h1>
+              <p class="hero-copy">Arsip proyek client dan eksperimen kreatif Alex Pratama berbasis Next.js, MDX, Three.js, dan GSAP.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" data-route="projects">Jelajahi Project</button>
+                <button type="button" class="btn btn-ghost" data-route="contacts">Ajukan Kolaborasi</button>
+              </div>
+            </div>
+            <div class="hero-meta-strip">
+              <span>Status: Open for Junior Fullstack</span>
+              <span>Basis: Bandung, WIB</span>
+              <span>4 Project Terdokumentasi</span>
+            </div>
+          </div>
+
+          <div class="mascot-card reveal">
+            <div class="mascot-head">
+              <span>Character Rig Slot (2D/3D)</span>
+              <div class="mode-switch" role="group" aria-label="Mode karakter">
+                <button type="button" class="mode-btn active" id="modeClientBtn">Client</button>
+                <button type="button" class="mode-btn" id="modeLabBtn">Lab</button>
+              </div>
+            </div>
+
+            <div class="mascot-stage" id="mascotStage">
+              <svg class="mascot-svg" id="mascotSvg" viewBox="0 0 220 220" role="img" aria-label="Ilustrasi karakter interaktif Alex Pratama">
+                <rect x="35" y="42" width="150" height="126" rx="18" fill="#151C18" stroke="#A3E635" stroke-width="2"></rect>
+                <rect x="52" y="60" width="116" height="68" rx="10" fill="#090B0A" stroke="rgba(236,253,245,0.18)" stroke-width="1.5"></rect>
+                <g id="mascotEyes">
+                  <circle cx="88" cy="94" r="9" fill="#A3E635"></circle>
+                  <circle cx="132" cy="94" r="9" fill="#A3E635"></circle>
+                </g>
+                <path id="mascotMouth" d="M 92 114 Q 110 124 128 114" fill="none" stroke="#F1F5F2" stroke-width="2.5" stroke-linecap="round"></path>
+                <rect x="78" y="142" width="64" height="10" rx="5" fill="#232D28"></rect>
+                <rect x="64" y="176" width="92" height="10" rx="5" fill="#181E1B" stroke="rgba(236,253,245,0.12)"></rect>
+              </svg>
+            </div>
+
+            <div class="mascot-status">
+              <span id="mascotCaption">Mode: Production Build</span>
+              <span>dotLottie / R3F Ready</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Daftar Project Terbaru</h2>
+              <p class="section-sub">Pilih baris mana saja untuk membuka ringkasan arsitektur dan preview demo interaktif.</p>
+            </div>
+            <button type="button" class="btn btn-ghost" data-route="projects">Filter Semua Project</button>
+          </div>
+
+          <div class="work-list" id="homeWorkList"></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Sistem Asset dan Dokumentasi</h2>
+              <p class="section-sub">Pemisahan tugas antar library agar website tetap ringan saat menampilkan banyak project.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-grid">
+            <div class="panel">
+              <h3>Preview Video &amp; Motion Ringan</h3>
+              <p>Semua preview kartu project dirender menjadi klip WebM/MP4 pendek sehingga pengguna langsung melihat interaksi tanpa membebani GPU.</p>
+            </div>
+            <div class="panel">
+              <h3>Interaksi Terukur: GSAP, Three.js, dotLottie</h3>
+              <p>Animasi live hanya dipasang pada panggung karakter dan transisi penting dengan fallback penuh untuk prefers-reduced-motion.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PROJECTS -->
+    <div id="view-projects" class="view">
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Arsip MDX</span>
+              <h1 class="section-title">Dokumentasi Project Client dan Lab</h1>
+              <p class="section-sub">Saring berdasarkan kategori atau kata kunci teknologi untuk membaca catatan teknis tiap project.</p>
+            </div>
+          </div>
+
+          <div class="filter-strip">
+            <div class="filter-pills">
+              <button type="button" class="pill-btn active" data-filter="all">Semua</button>
+              <button type="button" class="pill-btn" data-filter="client">Client</button>
+              <button type="button" class="pill-btn" data-filter="experiment">Lab / Experiments</button>
+            </div>
+            <input type="search" id="searchInput" class="search-box" placeholder="Cari project atau tech stack..." aria-label="Cari project">
+          </div>
+
+          <div class="bento-projects" id="projectsBento"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ABOUT -->
+    <div id="view-about" class="view">
+      <section class="section">
+        <div class="container two-col">
+          <div>
+            <span class="eyebrow">Profil</span>
+            <h1 class="section-title">Fullstack developer yang peduli pada performa dan detail UI.</h1>
+            <p class="section-sub" style="margin-top:14px;">Frontend & Fullstack Developer berbasis di Bandung yang berfokus pada ekosistem TypeScript, Next.js, dan desain sistem yang ringan. Menggabungkan performa web tinggi dengan mikro-interaksi yang fungsional.</p>
+
+            <div class="panel" style="margin-top:28px;">
+              <h3>Prinsip Kerja</h3>
+              <p style="margin-top:8px;">1. Struktur backend dan skema data harus jelas sebelum memoles animasi.</p>
+              <p style="margin-top:6px;">2. Setiap gerak visual wajib membantu pemahaman, bukan memperlambat halaman.</p>
+              <p style="margin-top:6px;">3. Dokumentasi project ditulis jujur mencakup tantangan dan keputusan teknis.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);margin-bottom:14px;">STACK UTAMA</div>
+            <div style="display:flex;flex-direction:column;gap:14px;color:var(--ink-secondary);font-size:0.93rem;">
+              <div><strong style="color:var(--ink-primary);">Web Core:</strong> Next.js App Router, React, TypeScript, Tailwind CSS</div>
+              <div><strong style="color:var(--ink-primary);">Backend &amp; Data:</strong> Node.js, PostgreSQL, Prisma, Zod, REST API</div>
+              <div><strong style="color:var(--ink-primary);">Motion &amp; Asset:</strong> Three.js, GSAP, dotLottie, Canvas</div>
+              <div><strong style="color:var(--ink-primary);">Workflow:</strong> Git, MDX Content Pipeline, Vercel Preview Deployments</div>
+            </div>
+            <div style="margin-top:24px;">
+              <button type="button" class="btn btn-primary" data-route="contacts" style="width:100%;">Hubungi Alex Pratama</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CONTACTS -->
+    <div id="view-contacts" class="view">
+      <section class="section">
+        <div class="container two-col">
+          <div>
+            <span class="eyebrow">Kontak Langsung</span>
+            <h1 class="section-title">Ayo bangun sesuatu bareng.</h1>
+            <p class="section-sub">Kirim detail posisi Junior Fullstack atau kebutuhan project client melalui form, atau salin alamat email langsung.</p>
+
+            <div class="panel" style="margin-top:24px;display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-muted);">EMAIL</div>
+                  <div id="studioEmail">hello@alexpratama.example</div>
+                </div>
+                <button type="button" class="btn btn-ghost" id="copyBtn" style="padding:7px 14px;font-size:0.82rem;">Salin Email</button>
+              </div>
+              <div style="border-top:1px solid var(--border-line);padding-top:12px;color:var(--ink-secondary);font-size:0.9rem;">
+                GitHub: github.com/alexpratama | Lokasi: Bandung, Indonesia (WIB)
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <form id="studioForm" novalidate>
+              <div class="form-field">
+                <label for="sName">Nama</label>
+                <input type="text" id="sName" class="input-ctrl" placeholder="Nama lengkap" required>
+              </div>
+              <div class="form-field">
+                <label for="sEmail">Email</label>
+                <input type="email" id="sEmail" class="input-ctrl" placeholder="kamu@domain.example" required>
+              </div>
+              <div class="form-field">
+                <label for="sType">Kategori Pesan</label>
+                <select id="sType" class="input-ctrl">
+                  <option value="Rekrutmen">Rekrutmen Junior Fullstack</option>
+                  <option value="Project Client">Project Client</option>
+                  <option value="Eksperimen">Kolaborasi Side Project</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="sMsg">Pesan</label>
+                <textarea id="sMsg" rows="4" class="input-ctrl" placeholder="Tulis kebutuhan singkat..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" id="sSubmitBtn" style="width:100%;">Kirim Pesan</button>
+              <div id="sFeedback" class="feedback" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Alex Pratama. Carbon Lime Portfolio Template.</span>
+      <span>PyLabs Template · Credit by PyForgeDev</span>
+    </div>
+  </footer>
+
+  <!-- Side Drawer for Project Docs -->
+  <div class="drawer-bg" id="drawerBg" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border-line);margin-bottom:20px;">
+        <div>
+          <div id="drawerBadges" style="margin-bottom:8px;"></div>
+          <h2 id="drawerTitle" class="section-title" style="font-size:1.5rem;"></h2>
+        </div>
+        <button type="button" class="btn btn-ghost" id="closeDrawerBtn" style="padding:7px 12px;">Tutup</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const ITEMS = [
+      {
+        id: 'client-dashboard',
+        title: '[Client 01] Aplikasi Manajemen Stok & Order',
+        category: 'client',
+        year: '2026',
+        role: 'Fullstack Developer',
+        summary: 'Dashboard operasional untuk memantau stok gudang, status pengiriman, dan rekap penjualan harian.',
+        stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind CSS'],
+        notes: 'Menyelesaikan masalah sinkronisasi stok antar cabang dengan transaksi database atomik dan antarmuka filter cepat.'
+      },
+      {
+        id: 'client-portal',
+        title: '[Client 02] Web Company & Booking Layanan',
+        category: 'client',
+        year: '2025',
+        role: 'Fullstack Developer',
+        summary: 'Website pemasaran cepat dengan form reservasi tervalidasi dan integrasi notifikasi email.',
+        stack: ['Next.js', 'Zod', 'Node.js', 'GSAP'],
+        notes: 'Meningkatkan kecepatan muat halaman dan memangkas proses penjadwalan manual klien.'
+      },
+      {
+        id: 'lab-3d-room',
+        title: '[Lab 01] Ruang Kerja 3D Interaktif',
+        category: 'experiment',
+        year: '2026',
+        role: 'Creative Experiment',
+        summary: 'Eksperimen kamera Three.js dengan pencahayaan gelap dan objek meja kerja yang merespons klik pengguna.',
+        stack: ['Three.js', 'React Three Fiber', 'GSAP'],
+        notes: 'Fokus belajar kompresi Draco, lazy loading kanvas, dan pengurangan draw call untuk perangkat mobile.'
+      },
+      {
+        id: 'lab-card-preview',
+        title: '[Lab 02] Generator Preview Kartu Interaktif',
+        category: 'experiment',
+        year: '2026',
+        role: 'Motion Tooling',
+        summary: 'Template komposisi HTML dan dotLottie yang dirender otomatis ke WebM untuk dokumentasi portofolio.',
+        stack: ['Canvas', 'dotLottie', 'TypeScript'],
+        notes: 'Menghasilkan aset video deterministik di bawah 1.5 MB per proyek agar halaman portofolio tetap ringan.'
+      }
+    ];
+
+    const state = { route: 'home', filter: 'all', q: '' };
+    const navGroup = document.getElementById('navGroup');
+    const mobileToggle = document.getElementById('mobileToggle');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function notify(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function navigate(route) {
+      if (!['home', 'projects', 'about', 'contacts'].includes(route)) route = 'home';
+      state.route = route;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + route).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.route === route));
+      navGroup.classList.remove('open');
+      mobileToggle.setAttribute('aria-expanded', 'false');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-route]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigate(el.dataset.route);
+      });
+    });
+
+    mobileToggle.addEventListener('click', () => {
+      const open = navGroup.classList.toggle('open');
+      mobileToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    function renderHomeList() {
+      const wrap = document.getElementById('homeWorkList');
+      wrap.innerHTML = ITEMS.map(item => `
+        <button type="button" class="work-row" data-open="${item.id}">
+          <span class="badge ${item.category === 'client' ? 'badge-accent' : ''}">${item.category === 'client' ? 'CLIENT' : 'LAB'}</span>
+          <div>
+            <div style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;">${item.title}</div>
+            <div style="color:var(--ink-secondary);font-size:0.9rem;margin-top:4px;">${item.summary}</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${item.stack.slice(0, 3).map(s => `<span class="tag">${s}</span>`).join('')}
+          </div>
+          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent);">Baca &rarr;</span>
+        </button>
+      `).join('');
+      bindOpen(wrap);
+    }
+
+    function renderProjectsBento() {
+      const grid = document.getElementById('projectsBento');
+      const q = state.q.trim().toLowerCase();
+      const list = ITEMS.filter(i => {
+        const okCat = state.filter === 'all' || i.category === state.filter;
+        const okQ = !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q) || i.stack.some(s => s.toLowerCase().includes(q));
+        return okCat && okQ;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-secondary);">Tidak ada project yang sesuai pencarian "${state.q}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(i => `
+        <button type="button" class="p-card" data-open="${i.id}">
+          <div class="p-media">
+            <div class="p-media-frame">
+              <div style="display:flex;justify-content:space-between;">
+                <span>${i.id}.mdx</span>
+                <span>${i.year}</span>
+              </div>
+              <div style="color:var(--accent);">Slot Video / Demo Interaktif</div>
+            </div>
+          </div>
+          <div class="p-body">
+            <div><span class="badge ${i.category === 'client' ? 'badge-accent' : ''}">${i.category === 'client' ? 'CLIENT' : 'LAB / EXPERIMENT'}</span></div>
+            <h3 class="p-title">${i.title}</h3>
+            <p style="color:var(--ink-secondary);font-size:0.92rem;">${i.summary}</p>
+            <div class="tag-list">${i.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+          </div>
+        </button>
+      `).join('');
+      bindOpen(grid);
+    }
+
+    const drawerBg = document.getElementById('drawerBg');
+    function bindOpen(parent) {
+      parent.querySelectorAll('[data-open]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = ITEMS.find(x => x.id === btn.dataset.open);
+          if (!item) return;
+          document.getElementById('drawerTitle').textContent = item.title;
+          document.getElementById('drawerBadges').innerHTML = `<span class="badge ${item.category === 'client' ? 'badge-accent' : ''}">${item.category === 'client' ? 'CLIENT' : 'LAB / EXPERIMENT'}</span> <span class="badge">${item.year}</span>`;
+          document.getElementById('drawerBody').innerHTML = `
+            <p style="color:var(--ink-secondary);margin-bottom:18px;">${item.summary}</p>
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);margin-bottom:6px;">CATATAN ARSITEKTUR (MDX)</div>
+            <p style="color:var(--ink-secondary);margin-bottom:20px;">${item.notes}</p>
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent);margin-bottom:8px;">TECH STACK</div>
+            <div class="tag-list" style="margin-bottom:20px;">${item.stack.map(s => `<span class="tag">${s}</span>`).join('')}</div>
+            <div class="panel" style="background:var(--bg-ground);font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-muted);">
+              Slot preview video demo (MP4/WebM) dan tautan GitHub / Live Demo.
+            </div>
+          `;
+          drawerBg.classList.add('open');
+        });
+      });
+    }
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => drawerBg.classList.remove('open'));
+    drawerBg.addEventListener('click', (e) => { if (e.target === drawerBg) drawerBg.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drawerBg.classList.remove('open'); });
+
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderProjectsBento();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.q = e.target.value;
+      renderProjectsBento();
+    });
+
+    /* Interactive Character Rig Mode + Subtle Pointer Tracking */
+    const mascotStage = document.getElementById('mascotStage');
+    const mascotEyes = document.getElementById('mascotEyes');
+    const mascotMouth = document.getElementById('mascotMouth');
+    const mascotCaption = document.getElementById('mascotCaption');
+    const modeClientBtn = document.getElementById('modeClientBtn');
+    const modeLabBtn = document.getElementById('modeLabBtn');
+
+    modeClientBtn.addEventListener('click', () => {
+      modeClientBtn.classList.add('active');
+      modeLabBtn.classList.remove('active');
+      mascotMouth.setAttribute('d', 'M 92 114 Q 110 124 128 114');
+      mascotCaption.textContent = 'Mode: Production Build';
+    });
+
+    modeLabBtn.addEventListener('click', () => {
+      modeLabBtn.classList.add('active');
+      modeClientBtn.classList.remove('active');
+      mascotMouth.setAttribute('d', 'M 88 110 Q 110 132 132 110');
+      mascotCaption.textContent = 'Mode: Experiment Lab';
+    });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mascotStage.addEventListener('mousemove', (e) => {
+        const r = mascotStage.getBoundingClientRect();
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+        const dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
+        mascotEyes.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+      });
+      mascotStage.addEventListener('mouseleave', () => {
+        mascotEyes.setAttribute('transform', 'translate(0, 0)');
+      });
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const email = document.getElementById('studioEmail').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => notify('Email disalin')).catch(() => fallbackCopy(email));
+      } else {
+        fallbackCopy(email);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); notify('Email disalin'); } catch (e) { notify(text); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('studioForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('sName').value.trim();
+      const email = document.getElementById('sEmail').value.trim();
+      const msg = document.getElementById('sMsg').value.trim();
+      const fb = document.getElementById('sFeedback');
+      const btn = document.getElementById('sSubmitBtn');
+
+      if (!name || !email.includes('@') || msg.length < 10) {
+        fb.className = 'feedback show err';
+        fb.textContent = 'Isi nama, email valid, dan pesan minimal 10 karakter.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pesan';
+        fb.className = 'feedback show ok';
+        fb.textContent = 'Pesan simulasi diterima. Siap disambungkan ke Next.js Server Action.';
+        e.target.reset();
+        notify('Pesan simulasi terkirim');
+      }, 600);
+    });
+
+    renderHomeList();
+    renderProjectsBento();
+  </script>
+</body>
+</html>
