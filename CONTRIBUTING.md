@@ -20,10 +20,10 @@ pylabs/
 ## Adding a lab
 
 1. Create `labs/<lab-name>/` (lowercase, hyphenated).
-2. Add a `pyproject.toml` with `name = "<lab-name>"` and `requires-python = ">=3.12"`.
-3. Put code in `labs/<lab-name>/src/<package>/` and tests in `labs/<lab-name>/tests/`.
-4. Run `uv sync` from the repo root so the workspace picks it up.
-5. Add a line under `[Unreleased]` in `CHANGELOG.md`.
+2. If the lab has Python code: add a `pyproject.toml` with `name = "<lab-name>"` and `requires-python = ">=3.12"`, put code in `labs/<lab-name>/src/<package>/` and tests in `labs/<lab-name>/tests/`.
+   Non-Python labs (static previews, PHP, etc.) need no `pyproject.toml`; add them to `exclude` in the root `pyproject.toml` so the uv workspace skips them.
+3. Run `uv sync` from the repo root so the workspace picks it up.
+4. Add a line under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Development
 

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `labs/medshop`: MedShop health-supplies storefront — interactive static preview (`labs/medshop/index.html`), full source ZIP linked from the lab README.
 - Monorepo layout with `labs/*` uv workspace members.
 - MIT License.
 - Contributing guide and PR rules.
