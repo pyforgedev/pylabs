@@ -12,7 +12,7 @@ package = false
 [tool.uv.workspace]
 members = ["labs/*/*"]
 # Non-Python labs (static previews, PHP, etc.) have no pyproject.toml
-exclude = ["labs/projects/medshop", "labs/projects/naive-bayes-classifier", "labs/projects/daily-quote", "labs/projects/faceforge-ai", "labs/projects/konverter-suhu", "labs/projects/lsp-onlineshop", "labs/templates/portfolio", "labs/templates/error-pages"]
+exclude = ["labs/projects/medshop", "labs/projects/naive-bayes-classifier", "labs/projects/invers-matriks-kofaktor", "labs/projects/daily-quote", "labs/projects/faceforge-ai", "labs/projects/konverter-suhu", "labs/projects/lsp-onlineshop", "labs/templates/portfolio", "labs/templates/error-pages"]
 
 [dependency-groups]
 dev = ["ruff>=0.6"]
