@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `labs/projects/daily-quote`: the app moved to `app.html`; `index.html` is now a preview shell with device widths and a **Download This Template** button.
 
 ### Added
+- `labs/projects/konverter-suhu`: interactive preview of a Kotlin/Jetpack Compose/Material 3 temperature converter (stateful, stateless, two-way) with viewport and M3 theme toggles; download button routes through the lab README on GitHub to the Drive ZIP.
 - `labs/projects/faceforge-ai`: single-file batch face classification demo (multi-image upload, classification queue, detection history, detail modal) with preview shell; downloads route through the lab README on GitHub (single-file app + full source ZIP on Drive).
 - `labs/projects/daily-quote`: single-file Daily Quote app (DummyJSON quotes with local fallback, history in `localStorage`, clipboard copy, `.txt`/`.pdf` export, dark/light theme).
 - `labs/templates/error-pages`: two single-file error page templates (`error-01-glass-terminal`, `error-02-orbital-mascot`) with a preview gallery and direct page-hosted downloads.

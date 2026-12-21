@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konverter Suhu App | PyLabs Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --shell-bg: #f4f3f8;
+      --shell-surface: #ffffff;
+      --shell-border: #e3e0ec;
+      --shell-text: #1b1a23;
+      --shell-muted: #5d596d;
+      --shell-accent: #6650a4;
+      --shell-accent-hover: #533e8e;
+      --shell-accent-soft: #eee8fb;
+
+      /* Material 3 Light Tokens from Color.kt / Theme.kt */
+      --m3-bg: #fffbfe;
+      --m3-surface: #fffbfe;
+      --m3-surface-variant: #f4effa;
+      --m3-surface-container: #f3edf7;
+      --m3-primary: #6650a4;
+      --m3-on-primary: #ffffff;
+      --m3-primary-container: #eaddff;
+      --m3-on-primary-container: #21005d;
+      --m3-secondary: #625b71;
+      --m3-tertiary: #7d5260;
+      --m3-on-surface: #1c1b1f;
+      --m3-on-surface-variant: #49454f;
+      --m3-outline: #79747e;
+      --m3-outline-variant: #cac4d0;
+    }
+
+    [data-app-theme="dark"] .device-screen {
+      /* Material 3 Dark Tokens from Color.kt / Theme.kt */
+      --m3-bg: #1c1b1f;
+      --m3-surface: #1c1b1f;
+      --m3-surface-variant: #2b2833;
+      --m3-surface-container: #25232b;
+      --m3-primary: #d0bcff;
+      --m3-on-primary: #381e72;
+      --m3-primary-container: #4f378b;
+      --m3-on-primary-container: #eaddff;
+      --m3-secondary: #ccc2dc;
+      --m3-tertiary: #efb8c8;
+      --m3-on-surface: #e6e1e5;
+      --m3-on-surface-variant: #cac4d0;
+      --m3-outline: #938f99;
+      --m3-outline-variant: #49454f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--shell-bg);
+      color: var(--shell-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top PyLabs Preview Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--shell-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #1b1a23;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #d0bcff;
+    }
+
+    .template-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .template-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--shell-text);
+    }
+
+    .stack-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--shell-accent-soft);
+      color: var(--shell-accent);
+      border: 1px solid #dfd4f7;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #efedf5;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--shell-border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--shell-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--shell-text);
+      box-shadow: 0 1px 2px rgba(27, 26, 35, 0.08);
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: var(--shell-accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--shell-accent-hover);
+    }
+
+    .download-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .workspace.viewport-full {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workspace.viewport-full .inspector-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Device Stage */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .preset-bar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--shell-muted);
+      margin-right: 2px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--shell-border);
+      background: #ffffff;
+      color: var(--shell-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--shell-accent);
+      color: var(--shell-accent);
+      background: var(--shell-accent-soft);
+    }
+
+    /* Android Device Shell */
+    .device-shell {
+      width: 392px;
+      max-width: 100%;
+      border-radius: 36px;
+      padding: 12px;
+      background: #1a1921;
+      box-shadow: 0 24px 60px rgba(27, 26, 35, 0.16), 0 4px 14px rgba(27, 26, 35, 0.08);
+      transition: width 0.24s ease, border-radius 0.24s ease, padding 0.24s ease;
+    }
+
+    .device-shell.mode-tablet {
+      width: 680px;
+      border-radius: 26px;
+      padding: 14px;
+    }
+
+    .device-shell.mode-full {
+      width: 100%;
+      border-radius: 18px;
+      padding: 0;
+      background: transparent;
+      box-shadow: 0 10px 30px rgba(27, 26, 35, 0.08);
+      border: 1px solid var(--shell-border);
+    }
+
+    .device-screen {
+      font-family: "Roboto", "Inter", sans-serif;
+      background: var(--m3-bg);
+      color: var(--m3-on-surface);
+      border-radius: 26px;
+      overflow: hidden;
+      min-height: 690px;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .device-shell.mode-tablet .device-screen {
+      border-radius: 16px;
+      min-height: 580px;
+    }
+
+    .device-shell.mode-full .device-screen {
+      border-radius: 17px;
+      min-height: 520px;
+    }
+
+    .android-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--m3-on-surface-variant);
+      background: var(--m3-surface-container);
+    }
+
+    .device-shell.mode-full .android-status-bar {
+      display: none;
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+    }
+
+    .m3-top-app-bar {
+      padding: 14px 20px;
+      background: var(--m3-surface-container);
+      border-bottom: 1px solid var(--m3-outline-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .m3-app-title {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--m3-on-surface);
+    }
+
+    .m3-app-subtitle {
+      font-size: 11px;
+      color: var(--m3-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .m3-theme-pill {
+      border: 1px solid var(--m3-outline-variant);
+      background: var(--m3-surface);
+      color: var(--m3-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .m3-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .device-shell.mode-tablet .m3-content,
+    .device-shell.mode-full .m3-content {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .device-shell.mode-tablet .m3-card.span-two,
+    .device-shell.mode-full .m3-card.span-two {
+      grid-column: 1 / -1;
+    }
+
+    .m3-card {
+      background: var(--m3-surface-variant);
+      border: 1px solid var(--m3-outline-variant);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .m3-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .m3-headline-small {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--m3-on-surface);
+      letter-spacing: -0.01em;
+    }
+
+    .m3-pattern-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--m3-primary-container);
+      color: var(--m3-on-primary-container);
+    }
+
+    /* Material 3 OutlinedTextField Replica */
+    .m3-field {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .m3-field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--m3-on-surface-variant);
+      margin-bottom: 5px;
+    }
+
+    .m3-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .m3-input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--m3-outline);
+      background: var(--m3-surface);
+      color: var(--m3-on-surface);
+      font-family: "Roboto", sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .m3-input:focus {
+      border-color: var(--m3-primary);
+      box-shadow: 0 0 0 2px rgba(102, 80, 164, 0.18);
+    }
+
+    .m3-unit-suffix {
+      position: absolute;
+      right: 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--m3-primary);
+      pointer-events: none;
+    }
+
+    .m3-output-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--m3-surface);
+      border: 1px dashed var(--m3-outline-variant);
+      font-size: 14px;
+      color: var(--m3-on-surface);
+    }
+
+    .m3-output-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: var(--m3-primary);
+    }
+
+    .two-way-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .device-shell.mode-tablet .two-way-grid,
+    .device-shell.mode-full .two-way-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* Thermal Gauge Bar */
+    .thermal-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--m3-surface);
+      border: 1px solid var(--m3-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thermal-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--m3-on-surface-variant);
+    }
+
+    .thermal-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #06b6d4 28%, #10b981 52%, #f59e0b 76%, #ef4444 100%);
+      position: relative;
+    }
+
+    .thermal-marker {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--m3-surface);
+      border: 2.5px solid var(--m3-primary);
+      transform: translate(-50%, -50%);
+      transition: left 0.2s ease;
+      left: 35%;
+    }
+
+    .m3-app-footer {
+      padding: 12px 16px 16px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--m3-on-surface-variant);
+      border-top: 1px solid var(--m3-outline-variant);
+      background: var(--m3-surface-container);
+    }
+
+    /* Right Inspector Column */
+    .inspector-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--shell-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #059669;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #10b981;
+    }
+
+    .state-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .state-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8f7fc;
+      border: 1px solid #ece9f5;
+      font-size: 12px;
+    }
+
+    .state-key {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--shell-muted);
+      font-size: 11px;
+    }
+
+    .state-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: var(--shell-accent);
+      font-size: 12px;
+    }
+
+    .tree-box {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #2b2838;
+      background: #f8f7fc;
+      border: 1px solid #ece9f5;
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .spec-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8f7fc;
+      border: 1px solid #ece9f5;
+    }
+
+    .spec-k {
+      font-size: 10.5px;
+      color: var(--shell-muted);
+      display: block;
+    }
+
+    .spec-v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--shell-text);
+    }
+
+    .formula-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+
+    .formula-line {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #f8f7fc;
+      border: 1px solid #ece9f5;
+      color: var(--shell-text);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1b1a23;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      max-width: 340px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bottom Footer (Mandatory PyForgeDev Credit) */
+    .site-footer {
+      border-top: 1px solid var(--shell-border);
+      background: var(--shell-surface);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--shell-muted);
+    }
+
+    .footer-credit strong {
+      color: var(--shell-text);
+      font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+      .workspace,
+      .workspace.viewport-full {
+        grid-template-columns: 1fr;
+      }
+      .workspace.viewport-full .inspector-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-app-theme="light">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>PyLabs</span>
+      </div>
+      <div class="template-meta">
+        <span class="template-name">Konverter Suhu App</span>
+        <span class="stack-pill">Kotlin · Jetpack Compose · Material 3</span>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="segmented" role="group" aria-label="Viewport mode">
+        <button type="button" class="seg-btn active" data-viewport="phone">Phone</button>
+        <button type="button" class="seg-btn" data-viewport="tablet">Tablet</button>
+        <button type="button" class="seg-btn" data-viewport="full">Full View</button>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Material 3 theme">
+        <button type="button" class="seg-btn active" data-theme-toggle="light">Light M3</button>
+        <button type="button" class="seg-btn" data-theme-toggle="dark">Dark M3</button>
+      </div>
+
+      <button
+        type="button"
+        id="downloadTemplateBtn"
+        class="download-btn"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download This Template</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspaceRoot">
+    <section class="stage-col" aria-label="Interactive Android Compose preview">
+      <div class="preset-bar">
+        <span class="preset-label">Quick Presets:</span>
+        <button type="button" class="preset-chip" data-preset="0">0°C Freezing</button>
+        <button type="button" class="preset-chip" data-preset="25">25°C Room</button>
+        <button type="button" class="preset-chip" data-preset="37">37°C Body</button>
+        <button type="button" class="preset-chip" data-preset="100">100°C Boiling</button>
+        <button type="button" class="preset-chip" data-preset="">Clear All</button>
+      </div>
+
+      <div class="device-shell" id="deviceShell">
+        <div class="device-screen">
+          <div class="android-status-bar">
+            <span>09:41</span>
+            <span class="status-icons">5G · 100%</span>
+          </div>
+
+          <div class="m3-top-app-bar">
+            <div>
+              <div class="m3-app-title">KonverterSuhuApp</div>
+              <div class="m3-app-subtitle">Jetpack Compose State Showcase</div>
+            </div>
+            <button type="button" class="m3-theme-pill" id="quickThemeBtn">Dark M3</button>
+          </div>
+
+          <div class="m3-content">
+            <!-- 1. Stateful Converter -->
+            <article class="m3-card">
+              <div class="m3-card-head">
+                <h2 class="m3-headline-small">Stateful Converter</h2>
+                <span class="m3-pattern-tag">Internal remember{}</span>
+              </div>
+              <div class="m3-field">
+                <label for="statefulInput">Enter temperature in Celsius</label>
+                <div class="m3-input-wrap">
+                  <input
+                    id="statefulInput"
+                    class="m3-input"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    placeholder="e.g. 25"
+                    value="25"
+                  />
+                  <span class="m3-unit-suffix">°C</span>
+                </div>
+              </div>
+              <div class="m3-output-row">
+                <span>Temperature in Fahrenheit :</span>
+                <span class="m3-output-val" id="statefulOutput">77.0</span>
+              </div>
+            </article>
+
+            <!-- 2. Stateless Converter -->
+            <article class="m3-card">
+              <div class="m3-card-head">
+                <h2 class="m3-headline-small">Stateless Converter</h2>
+                <span class="m3-pattern-tag">State Hoisting</span>
+              </div>
+              <div class="m3-field">
+                <label for="statelessInput">Enter temperature in Celsius</label>
+                <div class="m3-input-wrap">
+                  <input
+                    id="statelessInput"
+                    class="m3-input"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    placeholder="e.g. 37"
+                    value="37"
+                  />
+                  <span class="m3-unit-suffix">°C</span>
+                </div>
+              </div>
+              <div class="m3-output-row">
+                <span>Temperature in Fahrenheit :</span>
+                <span class="m3-output-val" id="statelessOutput">98.6</span>
+              </div>
+            </article>
+
+            <!-- 3. Two Way Converter -->
+            <article class="m3-card span-two">
+              <div class="m3-card-head">
+                <h2 class="m3-headline-small">Two Way Converter</h2>
+                <span class="m3-pattern-tag">Scale.CELSIUS &lt;-&gt; FAHRENHEIT</span>
+              </div>
+
+              <div class="two-way-grid">
+                <div class="m3-field">
+                  <label for="twoWayCelsius">Enter temperature in Celsius</label>
+                  <div class="m3-input-wrap">
+                    <input
+                      id="twoWayCelsius"
+                      class="m3-input"
+                      type="number"
+                      step="any"
+                      inputmode="decimal"
+                      placeholder="0"
+                      value="100"
+                    />
+                    <span class="m3-unit-suffix">°C</span>
+                  </div>
+                </div>
+
+                <div class="m3-field">
+                  <label for="twoWayFahrenheit">Enter temperature in Fahrenheit</label>
+                  <div class="m3-input-wrap">
+                    <input
+                      id="twoWayFahrenheit"
+                      class="m3-input"
+                      type="number"
+                      step="any"
+                      inputmode="decimal"
+                      placeholder="32"
+                      value="212.0"
+                    />
+                    <span class="m3-unit-suffix">°F</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="thermal-box">
+                <div class="thermal-meta">
+                  <span id="thermalZoneLabel">Thermal Zone: Boiling Point</span>
+                  <span id="thermalReading">100.0°C / 212.0°F</span>
+                </div>
+                <div class="thermal-track">
+                  <div class="thermal-marker" id="thermalMarker"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="m3-app-footer">
+            PyLabs Template · Credit by PyForgeDev
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector-col" aria-label="Compose state and project details">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Compose State Inspector</span>
+          <span class="live-dot">Live</span>
+        </div>
+        <div class="state-list">
+          <div class="state-row">
+            <span class="state-key">stateful.input</span>
+            <span class="state-val" id="inspStatefulIn">"25"</span>
+          </div>
+          <div class="state-row">
+            <span class="state-key">stateful.output</span>
+            <span class="state-val" id="inspStatefulOut">"77.0"</span>
+          </div>
+          <div class="state-row">
+            <span class="state-key">hoisted.input</span>
+            <span class="state-val" id="inspStatelessIn">"37"</span>
+          </div>
+          <div class="state-row">
+            <span class="state-key">hoisted.output</span>
+            <span class="state-val" id="inspStatelessOut">"98.6"</span>
+          </div>
+          <div class="state-row">
+            <span class="state-key">twoWay.celsius</span>
+            <span class="state-val" id="inspTwoWayC">"100"</span>
+          </div>
+          <div class="state-row">
+            <span class="state-key">twoWay.fahrenheit</span>
+            <span class="state-val" id="inspTwoWayF">"212.0"</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Full Android Project ZIP</span>
+        </div>
+        <div class="tree-box">konverter-suhu-app/
+├── app/
+│   ├── build.gradle.kts
+│   └── src/main/java/com/pylabs/
+│       └── konvertersuhuapp/
+│           ├── MainActivity.kt
+│           └── ui/theme/{Color,Theme,Type}.kt
+├── gradle/wrapper/
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradlew &amp; gradlew.bat
+└── README.md</div>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span class="spec-k">Package ID</span>
+            <span class="spec-v">com.pylabs.*</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k">SDK Target</span>
+            <span class="spec-v">API 24 - 33</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k">Compose BOM</span>
+            <span class="spec-v">2023.03.00</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-k">Build System</span>
+            <span class="spec-v">Gradle KTS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Conversion Formulas</span>
+        </div>
+        <div class="formula-box">
+          <div class="formula-line">convertToFahrenheit(c) = (c * 9 / 5) + 32</div>
+          <div class="formula-line">convertToCelsius(f) = (f - 32) * 5 / 9</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div>PyLabs Live Preview · Konverter Suhu App (Android Kotlin + Jetpack Compose)</div>
+    <div class="footer-credit">Credit by <strong>PyForgeDev</strong></div>
+  </footer>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const statefulInput = document.getElementById("statefulInput");
+      const statefulOutput = document.getElementById("statefulOutput");
+      const statelessInput = document.getElementById("statelessInput");
+      const statelessOutput = document.getElementById("statelessOutput");
+      const twoWayCelsius = document.getElementById("twoWayCelsius");
+      const twoWayFahrenheit = document.getElementById("twoWayFahrenheit");
+
+      const thermalZoneLabel = document.getElementById("thermalZoneLabel");
+      const thermalReading = document.getElementById("thermalReading");
+      const thermalMarker = document.getElementById("thermalMarker");
+
+      const inspStatefulIn = document.getElementById("inspStatefulIn");
+      const inspStatefulOut = document.getElementById("inspStatefulOut");
+      const inspStatelessIn = document.getElementById("inspStatelessIn");
+      const inspStatelessOut = document.getElementById("inspStatelessOut");
+      const inspTwoWayC = document.getElementById("inspTwoWayC");
+      const inspTwoWayF = document.getElementById("inspTwoWayF");
+
+      const workspaceRoot = document.getElementById("workspaceRoot");
+      const deviceShell = document.getElementById("deviceShell");
+      const quickThemeBtn = document.getElementById("quickThemeBtn");
+      const toastBox = document.getElementById("toastBox");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBox.classList.remove("show");
+        }, 2800);
+      }
+
+      function formatKotlinDouble(num) {
+        if (!Number.isFinite(num)) return "";
+        const rounded = Math.round(num * 100) / 100;
+        return Number.isInteger(rounded) ? rounded.toFixed(1) : String(rounded);
+      }
+
+      function convertToFahrenheit(raw) {
+        if (raw.trim() === "") return "";
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return "";
+        return formatKotlinDouble((n * 9) / 5 + 32);
+      }
+
+      function convertToCelsius(raw) {
+        if (raw.trim() === "") return "";
+        const n = Number(raw);
+        if (!Number.isFinite(n)) return "";
+        return formatKotlinDouble(((n - 32) * 5) / 9);
+      }
+
+      function updateThermalGauge(cRaw, fRaw) {
+        const cNum = Number(cRaw);
+        if (cRaw.trim() === "" || !Number.isFinite(cNum)) {
+          thermalZoneLabel.textContent = "Thermal Zone: Waiting for input";
+          thermalReading.textContent = "--°C / --°F";
+          thermalMarker.style.left = "50%";
+          return;
+        }
+        let zone = "Comfortable";
+        if (cNum <= 0) zone = "Freezing";
+        else if (cNum < 18) zone = "Cool";
+        else if (cNum <= 28) zone = "Comfortable";
+        else if (cNum < 45) zone = "Warm / Hot";
+        else if (cNum < 100) zone = "Scalding";
+        else zone = "Boiling Point";
+
+        const pct = Math.max(0, Math.min(100, ((cNum + 20) / 120) * 100));
+        thermalMarker.style.left = pct.toFixed(1) + "%";
+        thermalZoneLabel.textContent = "Thermal Zone: " + zone;
+        thermalReading.textContent = formatKotlinDouble(cNum) + "°C / " + (fRaw || convertToFahrenheit(cRaw)) + "°F";
+      }
+
+      function syncInspector() {
+        inspStatefulIn.textContent = JSON.stringify(statefulInput.value);
+        inspStatefulOut.textContent = JSON.stringify(statefulOutput.textContent);
+        inspStatelessIn.textContent = JSON.stringify(statelessInput.value);
+        inspStatelessOut.textContent = JSON.stringify(statelessOutput.textContent);
+        inspTwoWayC.textContent = JSON.stringify(twoWayCelsius.value);
+        inspTwoWayF.textContent = JSON.stringify(twoWayFahrenheit.value);
+      }
+
+      function handleStateful() {
+        const out = convertToFahrenheit(statefulInput.value);
+        statefulOutput.textContent = out === "" ? "-" : out;
+        syncInspector();
+      }
+
+      function handleStateless() {
+        const out = convertToFahrenheit(statelessInput.value);
+        statelessOutput.textContent = out === "" ? "-" : out;
+        syncInspector();
+      }
+
+      function handleTwoWayCelsius() {
+        const f = convertToFahrenheit(twoWayCelsius.value);
+        twoWayFahrenheit.value = f;
+        updateThermalGauge(twoWayCelsius.value, f);
+        syncInspector();
+      }
+
+      function handleTwoWayFahrenheit() {
+        const c = convertToCelsius(twoWayFahrenheit.value);
+        twoWayCelsius.value = c;
+        updateThermalGauge(c, twoWayFahrenheit.value);
+        syncInspector();
+      }
+
+      statefulInput.addEventListener("input", handleStateful);
+      statelessInput.addEventListener("input", handleStateless);
+      twoWayCelsius.addEventListener("input", handleTwoWayCelsius);
+      twoWayFahrenheit.addEventListener("input", handleTwoWayFahrenheit);
+
+      // Quick presets
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-preset");
+          statefulInput.value = val;
+          statelessInput.value = val;
+          twoWayCelsius.value = val;
+          handleStateful();
+          handleStateless();
+          handleTwoWayCelsius();
+        });
+      });
+
+      // Viewport switching
+      document.querySelectorAll("[data-viewport]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const mode = btn.getAttribute("data-viewport");
+          document.querySelectorAll("[data-viewport]").forEach(function (b) {
+            b.classList.toggle("active", b === btn);
+          });
+          deviceShell.classList.remove("mode-tablet", "mode-full");
+          workspaceRoot.classList.remove("viewport-full");
+          if (mode === "tablet") {
+            deviceShell.classList.add("mode-tablet");
+          } else if (mode === "full") {
+            deviceShell.classList.add("mode-full");
+            workspaceRoot.classList.add("viewport-full");
+          }
+        });
+      });
+
+      // Material 3 Light / Dark theme toggle
+      function setAppTheme(theme) {
+        document.body.setAttribute("data-app-theme", theme);
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-theme-toggle") === theme);
+        });
+        quickThemeBtn.textContent = theme === "dark" ? "Light M3" : "Dark M3";
+      }
+
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setAppTheme(btn.getAttribute("data-theme-toggle"));
+        });
+      });
+
+      quickThemeBtn.addEventListener("click", function () {
+        const current = document.body.getAttribute("data-app-theme");
+        setAppTheme(current === "dark" ? "light" : "dark");
+      });
+
+      // Download This Template button — routes through the lab README on GitHub
+      const downloadBtn = document.getElementById("downloadTemplateBtn");
+      downloadBtn.addEventListener("click", function () {
+        window.open("https://github.com/pyforgedev/pylabs/blob/main/labs/projects/konverter-suhu/README.md#download", "_blank", "noopener");
+        showToast("Opening download options on GitHub...");
+      });
+
+      // Initialize live state
+      handleStateful();
+      handleStateless();
+      handleTwoWayCelsius();
+    })();
+  </script>
+</body>
+</html>
