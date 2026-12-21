@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error Page Template | Orbital Mascot - PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ground: #060913;
+      --bg-surface: #0E1426;
+      --bg-elevated: #151D36;
+      --border-line: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --ink-primary: #F8FAFC;
+      --ink-secondary: #94A3B8;
+      --ink-muted: #64748B;
+      --accent-primary: #5B6CFF;
+      --accent-cyan: #22D3EE;
+      --accent-violet: #8B5CF6;
+      --status-open: #34D399;
+      --danger: #F43F5E;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(244, 63, 94, 0.35);
+      --warning: #F59E0B;
+      --digit-fill: rgba(129, 140, 248, 0.26);
+      --digit-stroke: rgba(148, 163, 184, 0.22);
+      --digit-err-fill: rgba(244, 63, 94, 0.20);
+      --digit-err-stroke: rgba(244, 63, 94, 0.30);
+      --ring-color: rgba(91, 108, 255, 0.10);
+      --ring-err-color: rgba(244, 63, 94, 0.10);
+      --dot-color: rgba(148, 163, 184, 0.16);
+      --stage-glow: rgba(91, 108, 255, 0.16);
+      --stage-err-glow: rgba(244, 63, 94, 0.15);
+      --shadow-card: 0 20px 50px rgba(2, 6, 23, 0.55);
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-numeral: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-hand: 'Caveat', cursive;
+    }
+
+    html[data-theme="light"] {
+      --bg-ground: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EEF2FF;
+      --border-line: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --accent-primary: #4F46E5;
+      --accent-cyan: #0891B2;
+      --accent-violet: #7C3AED;
+      --status-open: #059669;
+      --danger: #E11D48;
+      --danger-soft: rgba(225, 29, 72, 0.10);
+      --danger-border: rgba(225, 29, 72, 0.30);
+      --digit-fill: rgba(99, 102, 241, 0.20);
+      --digit-stroke: rgba(79, 70, 229, 0.22);
+      --digit-err-fill: rgba(225, 29, 72, 0.16);
+      --digit-err-stroke: rgba(225, 29, 72, 0.28);
+      --ring-color: rgba(79, 70, 229, 0.08);
+      --ring-err-color: rgba(225, 29, 72, 0.08);
+      --dot-color: rgba(15, 23, 42, 0.12);
+      --stage-glow: rgba(99, 102, 241, 0.12);
+      --stage-err-glow: rgba(225, 29, 72, 0.10);
+      --shadow-card: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body { display: flex; flex-direction: column; overflow-x: hidden; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 3px; }
+
+    .topbar {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      font-weight: 800;
+      font-size: 1.06rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-primary), var(--accent-cyan));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .page-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .switch-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .switch-tab:hover { color: var(--ink-primary); }
+    .switch-tab.active[data-mode="404"],
+    .switch-tab.active[data-mode="503"] {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-primary));
+      color: #FFFFFF;
+    }
+    .switch-tab.active[data-mode="500"],
+    .switch-tab.active[data-mode="403"] {
+      background: linear-gradient(135deg, #E11D48, #F43F5E);
+      color: #FFFFFF;
+    }
+
+    .dot-indicator { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.85; }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    .theme-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html[data-theme="light"] .theme-icon-btn.sun { background: #475569; color: #FBBF24; }
+    html[data-theme="dark"] .theme-icon-btn.moon { background: linear-gradient(135deg, var(--accent-primary), var(--accent-violet)); color: #FFFFFF; }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px 44px;
+      position: relative;
+    }
+
+    .error-shell {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+    }
+
+    .status-chip .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); }
+    .status-chip.is-error { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+    .status-chip.is-error .pulse-dot { background: var(--danger); }
+
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      max-width: 740px;
+      height: 255px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    .orbital-backdrop {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .orbital-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--ring-color);
+      background: radial-gradient(circle, var(--stage-glow) 0%, transparent 70%);
+      width: 310px;
+      height: 310px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .orbital-circle.outer {
+      width: 420px;
+      height: 420px;
+      background: none;
+      border-style: dashed;
+      border-color: var(--border-line);
+    }
+
+    .hero-visual.mode-error .orbital-circle {
+      border-color: var(--ring-err-color);
+      background: radial-gradient(circle, var(--stage-err-glow) 0%, transparent 70%);
+    }
+
+    .dot-grid {
+      position: absolute;
+      width: 480px;
+      max-width: 100%;
+      height: 240px;
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 78%);
+    }
+
+    .corner-bracket {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--border-strong);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .cb-tl { top: 18px; left: 24px; border-width: 1.5px 0 0 1.5px; }
+    .cb-tr { top: 18px; right: 24px; border-width: 1.5px 1.5px 0 0; }
+    .cb-bl { bottom: 18px; left: 24px; border-width: 0 0 1.5px 1.5px; }
+    .cb-br { bottom: 18px; right: 24px; border-width: 0 1.5px 1.5px 0; }
+
+    .giant-code {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-numeral);
+      font-size: clamp(8.5rem, 23vw, 13.5rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      color: var(--digit-fill);
+      -webkit-text-stroke: 1.5px var(--digit-stroke);
+      transition: color 0.3s ease;
+    }
+
+    .hero-visual.mode-error .giant-code {
+      color: var(--digit-err-fill);
+      -webkit-text-stroke: 1.5px var(--digit-err-stroke);
+    }
+
+    .mascot-btn {
+      position: absolute;
+      z-index: 6;
+      bottom: 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 16px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mascot-btn:hover { transform: translateY(-4px); }
+    .mascot-btn:active { transform: scale(0.96); }
+
+    .mascot-svg {
+      width: 196px;
+      height: 224px;
+      display: block;
+      filter: drop-shadow(0 16px 24px rgba(2, 6, 23, 0.35));
+    }
+
+    html[data-theme="light"] .mascot-svg {
+      filter: drop-shadow(0 14px 20px rgba(79, 70, 229, 0.16));
+    }
+
+    .hand-note {
+      position: absolute;
+      z-index: 7;
+      top: 8px;
+      right: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: none;
+      max-width: 180px;
+      text-align: left;
+    }
+
+    .hand-text {
+      font-family: var(--font-hand);
+      font-size: 1.32rem;
+      line-height: 1.15;
+      color: var(--accent-cyan);
+      transform: rotate(3deg);
+    }
+
+    .hero-visual.mode-error .hand-text { color: var(--warning); }
+    html[data-theme="light"] .hand-text { color: var(--accent-primary); }
+    html[data-theme="light"] .hero-visual.mode-error .hand-text { color: var(--danger); }
+
+    .hand-arrow { width: 44px; height: 30px; margin-left: 8px; color: var(--ink-muted); }
+
+    .quip-bubble {
+      position: absolute;
+      z-index: 8;
+      top: 6px;
+      left: 0;
+      max-width: 205px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px 14px 14px 4px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      text-align: left;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quip-tag {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--accent-cyan);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-visual.mode-error .quip-tag { color: var(--danger); }
+
+    .headline {
+      font-size: clamp(1.65rem, 3.6vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      max-width: 29ch;
+    }
+
+    .subcopy {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+      margin-bottom: 18px;
+    }
+
+    .diag-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+      max-width: 100%;
+    }
+
+    .diag-code { color: var(--accent-cyan); word-break: break-all; }
+    .diag-bar.is-error .diag-code { color: var(--danger); }
+
+    .mini-action {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .mini-action:hover { border-color: var(--accent-primary); }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.7; cursor: wait; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-violet), var(--accent-primary));
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px rgba(91, 108, 255, 0.30);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(91, 108, 255, 0.42); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #E11D48, #F43F5E);
+      color: #FFFFFF;
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(244, 63, 94, 0.40); }
+
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--ink-primary); }
+    .btn-secondary:hover { background: var(--bg-elevated); transform: translateY(-2px); }
+
+    .extra-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: left;
+    }
+
+    .extra-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .extra-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .route-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .route-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .route-chip:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
+    .route-chip span { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+
+    .log-box {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      background: var(--bg-ground);
+      border: 1px solid var(--border-line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .log-box.open { display: block; }
+    .log-err { color: var(--danger); }
+    .log-hi { color: var(--accent-cyan); }
+
+    .footer-bar {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-line);
+    }
+
+    .footer-bar strong { color: var(--ink-primary); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-primary);
+      color: var(--ink-primary);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 340px;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @keyframes floatIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes zapWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+    @keyframes smokeRise { 0% { opacity: 0; transform: translateY(4px) scale(0.7); } 40% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(-16px) scale(1.25); } }
+
+    .bot-idle { animation: floatIdle 3.8s ease-in-out infinite; }
+    .bot-poke { animation: zapWiggle 0.32s ease-in-out 1; }
+    .smoke-1 { animation: smokeRise 2.2s ease-out infinite; }
+    .smoke-2 { animation: smokeRise 2.2s ease-out 0.9s infinite; }
+
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bot-idle, .bot-poke, .smoke-1, .smoke-2 { animation: none !important; }
+      * { transition: none !important; }
+    }
+
+    @media (max-width: 680px) {
+      .topbar { padding: 16px; justify-content: center; }
+      .hero-visual { height: 260px; }
+      .mascot-svg { width: 168px; height: 192px; }
+      .hand-note { display: none; }
+      .quip-bubble { position: static; max-width: 100%; margin-bottom: 14px; border-radius: 12px; text-align: center; }
+      .corner-bracket { display: none; }
+      .footer-bar { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="brand" id="brandBtn" title="Kembali ke Beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/>
+          <polyline points="22 8.5 12 15.5 2 8.5"/>
+          <line x1="12" y1="22" x2="12" y2="15.5"/>
+        </svg>
+      </span>
+      <span>YourApp</span>
+    </button>
+
+    <div class="page-switcher" role="tablist" aria-label="Pilih status halaman error">
+      <button type="button" class="switch-tab active" role="tab" aria-selected="true" data-mode="404">
+        <span class="dot-indicator" aria-hidden="true"></span><span>404</span>
+      </button>
+      <button type="button" class="switch-tab" role="tab" aria-selected="false" data-mode="500">
+        <span class="dot-indicator" aria-hidden="true"></span><span>500</span>
+      </button>
+      <button type="button" class="switch-tab" role="tab" aria-selected="false" data-mode="403">
+        <span class="dot-indicator" aria-hidden="true"></span><span>403</span>
+      </button>
+      <button type="button" class="switch-tab" role="tab" aria-selected="false" data-mode="503">
+        <span class="dot-indicator" aria-hidden="true"></span><span>503</span>
+      </button>
+    </div>
+
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ganti tema gelap atau terang">
+      <span class="theme-icon-btn sun" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </span>
+      <span class="theme-icon-btn moon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </span>
+    </button>
+  </header>
+
+  <main class="main-stage">
+    <section class="error-shell" aria-live="polite">
+      <div class="status-chip" id="statusChip">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="statusChipText">HTTP 404 // ROUTE_NOT_FOUND</span>
+      </div>
+
+      <div class="hero-visual" id="heroVisual">
+        <div class="orbital-backdrop">
+          <div class="dot-grid"></div>
+          <div class="orbital-circle outer"></div>
+          <div class="orbital-circle"></div>
+        </div>
+
+        <span class="corner-bracket cb-tl" aria-hidden="true"></span>
+        <span class="corner-bracket cb-tr" aria-hidden="true"></span>
+        <span class="corner-bracket cb-bl" aria-hidden="true"></span>
+        <span class="corner-bracket cb-br" aria-hidden="true"></span>
+
+        <div class="quip-bubble" id="quipBubble">
+          <span class="quip-tag" id="quipTag">StatusBot:</span>
+          <span id="quipText">Klik maskot untuk ganti pesan status interaktif.</span>
+        </div>
+
+        <div class="hand-note" aria-hidden="true">
+          <span class="hand-text" id="handText">halaman tidak ditemukan</span>
+          <svg class="hand-arrow" viewBox="0 0 60 40" fill="none">
+            <path d="M48 4 C34 6, 18 14, 10 32" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 23 L10 33 L19 28" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="giant-code" id="giantCode" aria-hidden="true">404</div>
+
+        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="Klik maskot robot untuk ganti komentar">
+          <!-- ROBOT CALM / 404 & 503 -->
+          <svg id="svgBotCalm" class="mascot-svg bot-idle" viewBox="0 0 220 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="botGradCalm" x1="50" y1="40" x2="170" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8B5CF6"/>
+                <stop offset="55%" stop-color="#5B6CFF"/>
+                <stop offset="100%" stop-color="#22D3EE"/>
+              </linearGradient>
+              <linearGradient id="screenGradCalm" x1="70" y1="62" x2="150" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0F172A"/>
+                <stop offset="100%" stop-color="#1E1B4B"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="232" rx="54" ry="8" fill="#020617" opacity="0.35"/>
+            <path d="M110 56 L110 36 L124 24" stroke="#22D3EE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="126" cy="22" r="6" fill="#22D3EE" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="64" y="54" width="92" height="58" rx="14" fill="url(#botGradCalm)" stroke="#0F172A" stroke-width="4"/>
+            <rect x="74" y="64" width="72" height="38" rx="8" fill="url(#screenGradCalm)" stroke="#22D3EE" stroke-width="2"/>
+            <g id="eyesCalm">
+              <rect x="85" y="76" width="18" height="14" rx="4" fill="#0B1120"/>
+              <circle class="pupil-calm" cx="97" cy="83" r="4.5" fill="#22D3EE"/>
+              <path d="M83 74 L105 79 L105 73 L83 73 Z" fill="#1E1B4B"/>
+              <line x1="84" y1="76" x2="104" y2="79" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="117" y="76" width="18" height="14" rx="4" fill="#0B1120"/>
+              <circle class="pupil-calm" cx="129" cy="83" r="4.5" fill="#22D3EE"/>
+              <path d="M115 78 L137 74 L137 72 L115 72 Z" fill="#1E1B4B"/>
+              <line x1="116" y1="78" x2="136" y2="75" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <path d="M101 95 Q110 93 119 95" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="98" y="112" width="24" height="10" rx="3" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+            <path d="M70 130 L42 146 L26 122" stroke="#8B5CF6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 118 C16 110, 32 108, 36 118 L28 128 Z" fill="#22D3EE" stroke="#0F172A" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M150 130 L176 152 L152 174" stroke="#5B6CFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="176" cy="152" r="6" fill="#22D3EE" stroke="#0F172A" stroke-width="2.5"/>
+            <rect x="70" y="120" width="80" height="66" rx="12" fill="url(#botGradCalm)" stroke="#0F172A" stroke-width="4"/>
+            <rect x="80" y="130" width="60" height="46" rx="7" fill="#0F172A" stroke="#22D3EE" stroke-width="2"/>
+            <!-- Generic Geometric Core Emblem -->
+            <polygon points="110,138 124,153 110,168 96,153" fill="url(#botGradCalm)"/>
+            <circle cx="110" cy="153" r="5" fill="#0F172A"/>
+            <rect x="82" y="186" width="20" height="36" rx="6" fill="#7C3AED" stroke="#0F172A" stroke-width="3.5"/>
+            <rect x="118" y="186" width="20" height="36" rx="6" fill="#5B6CFF" stroke="#0F172A" stroke-width="3.5"/>
+            <polygon points="92,197 98,203 92,209 86,203" fill="#22D3EE" stroke="#0F172A" stroke-width="2"/>
+            <polygon points="128,197 134,203 128,209 122,203" fill="#22D3EE" stroke="#0F172A" stroke-width="2"/>
+            <path d="M74 224 C74 217, 104 217, 104 224 L104 228 H74 Z" fill="#8B5CF6" stroke="#0F172A" stroke-width="3.5"/>
+            <path d="M116 224 C116 217, 146 217, 146 224 L146 228 H116 Z" fill="#5B6CFF" stroke="#0F172A" stroke-width="3.5"/>
+          </svg>
+
+          <!-- ROBOT ALERT / 500 & 403 -->
+          <svg id="svgBotAlert" class="mascot-svg bot-idle hidden" viewBox="0 0 220 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="botGradAlert" x1="50" y1="40" x2="170" y2="220" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F43F5E"/>
+                <stop offset="55%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#5B6CFF"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="232" rx="58" ry="8" fill="#020617" opacity="0.38"/>
+            <circle class="smoke-1" cx="122" cy="24" r="7" fill="#94A3B8" opacity="0.65"/>
+            <circle class="smoke-2" cx="134" cy="14" r="5" fill="#CBD5E1" opacity="0.5"/>
+            <path d="M108 54 L102 34 L120 26" stroke="#F43F5E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M132 30 L140 24 M134 38 L143 38 M126 16 L130 9" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="120" cy="26" r="5.5" fill="#FBBF24" stroke="#0F172A" stroke-width="2.5"/>
+            <g transform="rotate(-5 110 85)">
+              <rect x="64" y="54" width="92" height="58" rx="14" fill="url(#botGradAlert)" stroke="#0F172A" stroke-width="4"/>
+              <rect x="74" y="64" width="72" height="38" rx="8" fill="#0F172A" stroke="#F43F5E" stroke-width="2"/>
+              <path d="M87 75 L99 87 M99 75 L87 87" stroke="#F43F5E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M121 75 L133 87 M133 75 L121 87" stroke="#F43F5E" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M96 95 Q101 91 106 95 T116 95 T126 95" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <path d="M148 64 C148 64, 154 71, 154 75 C154 78.3, 151.3 81, 148 81 C144.7 81, 142 78.3, 142 75 C142 71, 148 64, 148 64 Z" fill="#22D3EE" stroke="#0F172A" stroke-width="2"/>
+            </g>
+            <rect x="98" y="112" width="24" height="10" rx="3" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+            <path d="M70 132 L46 154 L46 174" stroke="#8B5CF6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="26" y="162" width="22" height="22" rx="4" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.8"/>
+            <path d="M48 167 H53 C55 167 55 178 53 178 H48" stroke="#0F172A" stroke-width="2.6" fill="none"/>
+            <path d="M150 132 L176 144 L184 128" stroke="#F43F5E" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="176" y="118" width="16" height="16" rx="4" fill="#22D3EE" stroke="#0F172A" stroke-width="2.8"/>
+            <path d="M182 118 V108 C182 105, 188 105, 188 108 V118" fill="#22D3EE" stroke="#0F172A" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="70" y="120" width="80" height="66" rx="12" fill="url(#botGradAlert)" stroke="#0F172A" stroke-width="4"/>
+            <rect x="80" y="130" width="60" height="46" rx="7" fill="#0F172A" stroke="#F43F5E" stroke-width="2"/>
+            <!-- Generic Warning Bolt Core -->
+            <polygon points="113,137 101,154 110,154 107,169 119,152 110,152" fill="#FBBF24"/>
+            <rect x="82" y="186" width="20" height="36" rx="6" fill="#7C3AED" stroke="#0F172A" stroke-width="3.5"/>
+            <rect x="118" y="186" width="20" height="36" rx="6" fill="#E11D48" stroke="#0F172A" stroke-width="3.5"/>
+            <polygon points="92,197 98,203 92,209 86,203" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/>
+            <polygon points="128,197 134,203 128,209 122,203" fill="#FBBF24" stroke="#0F172A" stroke-width="2"/>
+            <path d="M74 224 C74 217, 104 217, 104 224 L104 228 H74 Z" fill="#8B5CF6" stroke="#0F172A" stroke-width="3.5"/>
+            <path d="M116 224 C116 217, 146 217, 146 224 L146 228 H116 Z" fill="#E11D48" stroke="#0F172A" stroke-width="3.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <h1 class="headline" id="headline">Halaman ini tidak ditemukan.</h1>
+      <p class="subcopy" id="subcopy">Alamat yang kamu tuju mungkin sudah dipindahkan, dihapus, atau ada salah ketik pada URL. Kamu bisa kembali ke beranda atau pilih rute aktif di bawah.</p>
+
+      <div class="diag-bar" id="diagBar">
+        <span id="diagLabel">Path tujuan:</span>
+        <code class="diag-code" id="diagCode">/halaman-tidak-ditemukan</code>
+        <button type="button" class="mini-action" id="diagActionBtn">Ganti Contoh Path</button>
+      </div>
+
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="primaryCta">
+          <span id="primaryCtaText">&larr; Kembali Sebelumnya</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="secondaryCta">
+          <span id="secondaryCtaText">Ke Beranda</span>
+        </button>
+      </div>
+
+      <div class="extra-panel" id="panelRoutes">
+        <div class="extra-header">
+          <span class="extra-title">Navigasi Cepat</span>
+          <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--status-open);">4 rute aktif</span>
+        </div>
+        <div class="route-chips">
+          <button type="button" class="route-chip" data-dest="/">Home <span>/</span></button>
+          <button type="button" class="route-chip" data-dest="/docs">Docs <span>/docs</span></button>
+          <button type="button" class="route-chip" data-dest="/status">Status <span>/status</span></button>
+          <button type="button" class="route-chip" data-dest="/support">Support <span>/support</span></button>
+        </div>
+      </div>
+
+      <div class="extra-panel hidden" id="panelTrace">
+        <div class="extra-header" style="margin-bottom:0;">
+          <span class="extra-title">Detail Teknis (Untuk Laporan Bug)</span>
+          <button type="button" class="mini-action" id="toggleLogBtn">Lihat Stack Trace</button>
+        </div>
+        <pre class="log-box" id="errorLogBox"><code><span class="log-err">Error: UnexpectedServerException (500)</span>
+  at renderPage (<span class="log-hi">src/app/routes/handler.tsx:42:11</span>)
+  at processRequest (<span class="log-hi">node:internal/http:108:5</span>)
+  digest: <span class="log-hi">"ERR-500-A94D2B"</span>
+  status: "Captured by error boundary"</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    <span>Orbital Mascot Error Page Template</span>
+    <span>PyLabs Template · Credit by <strong>PyForgeDev</strong></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const COPY = {
+      '404': {
+        isErr: false,
+        chip: 'HTTP 404 // ROUTE_NOT_FOUND',
+        code: '404',
+        handNote: 'cek ulang URL-nya ya',
+        headline: 'Halaman ini tidak ditemukan.',
+        subcopy: 'Alamat yang kamu tuju mungkin sudah dipindahkan, dihapus, atau ada salah ketik pada URL. Kamu bisa kembali ke beranda atau pilih rute aktif di bawah.',
+        diagLabel: 'Path tujuan:',
+        diagAction: 'Ganti Contoh Path',
+        primaryText: '\u2190 Kembali Sebelumnya',
+        secondaryText: 'Ke Beranda',
+        quipTag: 'StatusBot:',
+        quips: [
+          'Klik aku untuk mencoba pesan interaktif lainnya.',
+          'Semua direktori sudah diperiksa, rute ini tidak terdaftar.',
+          'Typo pada URL sering terjadi. Coba pakai menu Navigasi Cepat di bawah.',
+          'Kalau tautan ini datang dari bookmark lama, kemungkinan halamannya sudah pindah.'
+        ],
+        fakePaths: ['/halaman-tidak-ditemukan', '/docs/v1/legacy-guide', '/items/archived-2025', '/dashboard/unknown-tab']
+      },
+      '500': {
+        isErr: true,
+        chip: 'ERR 500 // INTERNAL_SERVER_ERROR',
+        code: '500',
+        handNote: 'sedang dicek tim teknis',
+        headline: 'Terjadi gangguan pada server.',
+        subcopy: 'Permintaanmu gagal diproses karena kesalahan internal sementara. Kamu bisa mencoba ulang beberapa saat lagi atau salin kode digest untuk laporan.',
+        diagLabel: 'Error Digest:',
+        diagAction: 'Salin Digest',
+        primaryText: '\u21BB Coba Muat Ulang',
+        secondaryText: 'Ke Beranda',
+        quipTag: 'StatusBot (Alert):',
+        quips: [
+          'Koneksi ke layanan backend sedang terganggu sementara.',
+          'Log kesalahan sudah dicatat otomatis bersama kode digest.',
+          'Coba klik Muat Ulang setelah beberapa detik.',
+          'Jika gangguan berlanjut, sertakan digest di bawah saat melapor.'
+        ],
+        digest: 'ERR-500-A94D2B'
+      },
+      '403': {
+        isErr: true,
+        chip: 'HTTP 403 // ACCESS_FORBIDDEN',
+        code: '403',
+        handNote: 'izin akses diperlukan',
+        headline: 'Kamu tidak punya akses ke halaman ini.',
+        subcopy: 'Sumber daya ini dilindungi oleh kebijakan peran atau autentikasi. Pastikan kamu masuk dengan akun yang tepat.',
+        diagLabel: 'Policy Code:',
+        diagAction: 'Salin Policy ID',
+        primaryText: 'Masuk dengan Akun Lain',
+        secondaryText: 'Ke Beranda',
+        quipTag: 'StatusBot (Guard):',
+        quips: [
+          'Gerbang izin menolak permintaan untuk sesi saat ini.',
+          'Pastikan role akunmu sudah diberikan akses ke halaman ini.',
+          'Hubungi admin workspace jika kamu perlu pembukaan izin.'
+        ],
+        digest: 'POL-403-SCOPE-DENIED'
+      },
+      '503': {
+        isErr: false,
+        chip: 'HTTP 503 // MAINTENANCE_MODE',
+        code: '503',
+        handNote: 'sebentar lagi aktif lagi',
+        headline: 'Layanan sedang dalam pemeliharaan.',
+        subcopy: 'Kami sedang melakukan pembaruan sistem untuk meningkatkan stabilitas dan kecepatan. Silakan periksa kembali dalam beberapa menit.',
+        diagLabel: 'Maintenance ID:',
+        diagAction: 'Salin ID',
+        primaryText: '\u21BB Cek Status Ulang',
+        secondaryText: 'Halaman Status',
+        quipTag: 'StatusBot (Maint):',
+        quips: [
+          'Pembaruan sistem sedang berjalan sesuai jadwal.',
+          'Seluruh data pengguna tetap aman selama pemeliharaan.',
+          'Estimasi selesai sekitar 10 sampai 15 menit.'
+        ],
+        digest: 'MNT-503-SCHEDULED'
+      }
+    };
+
+    const state = {
+      mode: '404',
+      theme: 'dark',
+      quipIdx: { '404': 0, '500': 0, '403': 0, '503': 0 },
+      pathIdx: 0,
+      logOpen: false
+    };
+
+    const els = {
+      html: document.documentElement,
+      themeToggle: document.getElementById('themeToggle'),
+      brandBtn: document.getElementById('brandBtn'),
+      statusChip: document.getElementById('statusChip'),
+      statusChipText: document.getElementById('statusChipText'),
+      heroVisual: document.getElementById('heroVisual'),
+      giantCode: document.getElementById('giantCode'),
+      handText: document.getElementById('handText'),
+      quipTag: document.getElementById('quipTag'),
+      quipText: document.getElementById('quipText'),
+      mascotBtn: document.getElementById('mascotBtn'),
+      svgBotCalm: document.getElementById('svgBotCalm'),
+      svgBotAlert: document.getElementById('svgBotAlert'),
+      headline: document.getElementById('headline'),
+      subcopy: document.getElementById('subcopy'),
+      diagBar: document.getElementById('diagBar'),
+      diagLabel: document.getElementById('diagLabel'),
+      diagCode: document.getElementById('diagCode'),
+      diagActionBtn: document.getElementById('diagActionBtn'),
+      primaryCta: document.getElementById('primaryCta'),
+      primaryCtaText: document.getElementById('primaryCtaText'),
+      secondaryCta: document.getElementById('secondaryCta'),
+      secondaryCtaText: document.getElementById('secondaryCtaText'),
+      panelRoutes: document.getElementById('panelRoutes'),
+      panelTrace: document.getElementById('panelTrace'),
+      toggleLogBtn: document.getElementById('toggleLogBtn'),
+      errorLogBox: document.getElementById('errorLogBox'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2500);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Disalin: ' + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Disalin: ' + text); } catch (e) { showToast('Salin manual: ' + text); }
+      ta.remove();
+    }
+
+    function renderMode() {
+      const data = COPY[state.mode];
+      const isErr = data.isErr;
+
+      document.querySelectorAll('.switch-tab').forEach(btn => {
+        const active = btn.dataset.mode === state.mode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      els.statusChip.classList.toggle('is-error', isErr);
+      els.statusChipText.textContent = data.chip;
+      els.heroVisual.classList.toggle('mode-error', isErr);
+      els.giantCode.textContent = data.code;
+      els.handText.textContent = data.handNote;
+
+      els.svgBotCalm.classList.toggle('hidden', isErr);
+      els.svgBotAlert.classList.toggle('hidden', !isErr);
+
+      els.quipTag.textContent = data.quipTag;
+      els.quipText.textContent = data.quips[state.quipIdx[state.mode]];
+      els.headline.textContent = data.headline;
+      els.subcopy.textContent = data.subcopy;
+
+      els.diagBar.classList.toggle('is-error', isErr);
+      els.diagLabel.textContent = data.diagLabel;
+      els.diagCode.textContent = state.mode === '404' ? data.fakePaths[state.pathIdx] : data.digest;
+      els.diagActionBtn.textContent = data.diagAction;
+
+      els.primaryCta.className = isErr ? 'btn btn-danger' : 'btn btn-primary';
+      els.primaryCtaText.textContent = data.primaryText;
+      els.secondaryCtaText.textContent = data.secondaryText;
+
+      const showTrace = state.mode === '500' || state.mode === '503';
+      els.panelRoutes.classList.toggle('hidden', showTrace);
+      els.panelTrace.classList.toggle('hidden', !showTrace);
+    }
+
+    document.querySelectorAll('.switch-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        renderMode();
+      });
+    });
+
+    els.themeToggle.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      els.html.setAttribute('data-theme', state.theme);
+      try { localStorage.setItem('app-error-theme', state.theme); } catch (e) {}
+      showToast(state.theme === 'dark' ? 'Mode gelap aktif' : 'Mode terang aktif');
+    });
+
+    els.brandBtn.addEventListener('click', () => showToast('Navigasi ke beranda (/)'));
+
+    els.mascotBtn.addEventListener('click', () => {
+      const list = COPY[state.mode].quips;
+      state.quipIdx[state.mode] = (state.quipIdx[state.mode] + 1) % list.length;
+      els.quipText.textContent = list[state.quipIdx[state.mode]];
+      const activeSvg = COPY[state.mode].isErr ? els.svgBotAlert : els.svgBotCalm;
+      activeSvg.classList.remove('bot-poke');
+      void activeSvg.offsetWidth;
+      activeSvg.classList.add('bot-poke');
+    });
+
+    els.diagActionBtn.addEventListener('click', () => {
+      if (state.mode === '404') {
+        const paths = COPY['404'].fakePaths;
+        state.pathIdx = (state.pathIdx + 1) % paths.length;
+        els.diagCode.textContent = paths[state.pathIdx];
+        showToast('Contoh path diperbarui');
+      } else {
+        copyText(COPY[state.mode].digest);
+      }
+    });
+
+    els.primaryCta.addEventListener('click', () => {
+      if (state.mode === '500' || state.mode === '503') {
+        els.primaryCta.disabled = true;
+        els.primaryCtaText.textContent = 'Memeriksa layanan...';
+        setTimeout(() => {
+          els.primaryCta.disabled = false;
+          els.primaryCtaText.textContent = COPY[state.mode].primaryText;
+          showToast('Simulasi muat ulang selesai');
+        }, 700);
+      } else {
+        showToast('Simulasi aksi utama: ' + COPY[state.mode].primaryText);
+      }
+    });
+
+    els.secondaryCta.addEventListener('click', () => showToast('Simulasi navigasi: ' + COPY[state.mode].secondaryText));
+
+    document.querySelectorAll('.route-chip').forEach(chip => {
+      chip.addEventListener('click', () => showToast('Simulasi pindah ke ' + chip.dataset.dest));
+    });
+
+    els.toggleLogBtn.addEventListener('click', () => {
+      state.logOpen = !state.logOpen;
+      els.errorLogBox.classList.toggle('open', state.logOpen);
+      els.toggleLogBtn.textContent = state.logOpen ? 'Sembunyikan Log' : 'Lihat Stack Trace';
+    });
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pupils = document.querySelectorAll('.pupil-calm');
+    const baseCenters = [{ cx: 94, cy: 83 }, { cx: 126, cy: 83 }];
+    if (!prefersReduced) {
+      window.addEventListener('mousemove', (e) => {
+        if (COPY[state.mode].isErr) return;
+        const rect = els.svgBotCalm.getBoundingClientRect();
+        if (!rect.width) return;
+        const dx = (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2);
+        const dy = (e.clientY - (rect.top + rect.height / 3)) / (window.innerHeight / 2);
+        const cx = Math.max(-1, Math.min(1, dx)) * 4.2;
+        const cy = Math.max(-1, Math.min(1, dy)) * 2.4;
+        pupils.forEach((p, idx) => {
+          p.setAttribute('cx', (baseCenters[idx].cx + cx).toFixed(1));
+          p.setAttribute('cy', (baseCenters[idx].cy + cy).toFixed(1));
+        });
+      });
+    }
+
+    try {
+      const saved = localStorage.getItem('app-error-theme');
+      if (saved === 'light' || saved === 'dark') {
+        state.theme = saved;
+        els.html.setAttribute('data-theme', saved);
+      }
+    } catch (e) {}
+
+    const qCode = new URLSearchParams(window.location.search).get('code');
+    if (qCode && COPY[qCode]) state.mode = qCode;
+    renderMode();
+  </script>
+</body>
+</html>

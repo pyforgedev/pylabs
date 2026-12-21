@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error Page Template | Glass Terminal - PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-950: #030712;
+      --bg-900: rgba(7, 11, 20, 0.72);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --ink-100: #F1F5F9;
+      --ink-300: #CBD5E1;
+      --ink-400: #94A3B8;
+      --ink-500: #64748B;
+      --accent-a: #3B82F6;
+      --accent-b: #8B5CF6;
+      --glow-color: rgba(59, 130, 246, 0.14);
+      --pill-bg: rgba(59, 130, 246, 0.16);
+      --pill-border: rgba(96, 165, 250, 0.45);
+      --pill-ink: #93C5FD;
+    }
+
+    body[data-code="500"] {
+      --accent-a: #EF4444;
+      --accent-b: #F97316;
+      --glow-color: rgba(239, 68, 68, 0.14);
+      --pill-bg: rgba(239, 68, 68, 0.16);
+      --pill-border: rgba(248, 113, 113, 0.48);
+      --pill-ink: #FCA5A5;
+    }
+
+    body[data-code="403"] {
+      --accent-a: #F59E0B;
+      --accent-b: #F43F5E;
+      --glow-color: rgba(245, 158, 11, 0.13);
+      --pill-bg: rgba(245, 158, 11, 0.15);
+      --pill-border: rgba(251, 191, 36, 0.48);
+      --pill-ink: #FDE68A;
+    }
+
+    body[data-code="503"] {
+      --accent-a: #06B6D4;
+      --accent-b: #6366F1;
+      --glow-color: rgba(6, 182, 212, 0.14);
+      --pill-bg: rgba(6, 182, 212, 0.15);
+      --pill-border: rgba(34, 211, 238, 0.45);
+      --pill-ink: #67E8F9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100dvh;
+      background-color: var(--bg-950);
+      color: var(--ink-100);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background Grid & Ambient Glow */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 4rem 4rem;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 440px;
+      height: 440px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+      filter: blur(40px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.3s ease;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 580px;
+      background: var(--bg-900);
+      border: 1px solid var(--border-subtle);
+      border-radius: 26px;
+      padding: 36px 32px;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Code Switcher */
+    .code-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(3, 7, 18, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+
+    .code-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-400);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .code-btn:hover { color: var(--ink-100); }
+    .code-btn.active {
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      color: #FFFFFF;
+    }
+
+    /* Icon Badge */
+    .badge-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    .icon-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--pill-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 32px rgba(0, 0, 0, 0.35);
+      color: var(--pill-ink);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .badge-wrap:hover .icon-box {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .http-pill {
+      position: absolute;
+      bottom: -8px;
+      right: -12px;
+      background: var(--bg-950);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Headline & Copy */
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .grad-accent {
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .desc {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--ink-400);
+      max-width: 46ch;
+      margin: 0 auto 24px;
+    }
+
+    /* Terminal Card */
+    .terminal {
+      background: var(--bg-950);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      margin-bottom: 26px;
+      overflow-x: auto;
+    }
+
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .term-dots { display: flex; align-items: center; gap: 6px; }
+    .tdot { width: 10px; height: 10px; border-radius: 50%; }
+    .tdot.r { background: rgba(239, 68, 68, 0.85); }
+    .tdot.y { background: rgba(245, 158, 11, 0.85); }
+    .tdot.g { background: rgba(34, 197, 94, 0.85); }
+
+    .term-title { color: var(--ink-500); font-size: 11px; margin-left: 6px; }
+
+    .copy-mini {
+      appearance: none;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-300);
+      font-family: inherit;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .copy-mini:hover { border-color: var(--border-strong); color: var(--ink-100); }
+
+    .t-err { color: #F87171; }
+    .t-warn { color: #FBBF24; }
+    .t-muted { color: var(--ink-500); }
+    .t-info { color: #38BDF8; }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: var(--border-strong);
+      color: var(--ink-300);
+    }
+
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.9); color: var(--ink-100); }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 14px 20px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--ink-500);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    footer strong { color: var(--ink-300); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 40;
+      background: #0F172A;
+      border: 1px solid var(--pill-border);
+      color: var(--ink-100);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 560px) {
+      .card { padding: 26px 20px; border-radius: 20px; }
+      .actions .btn { width: 100%; }
+      footer { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body data-code="404">
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main>
+    <section class="card" aria-live="polite">
+      <div class="code-switcher" role="tablist" aria-label="Pilih kode status error">
+        <button type="button" class="code-btn active" role="tab" aria-selected="true" data-code="404">404</button>
+        <button type="button" class="code-btn" role="tab" aria-selected="false" data-code="500">500</button>
+        <button type="button" class="code-btn" role="tab" aria-selected="false" data-code="403">403</button>
+        <button type="button" class="code-btn" role="tab" aria-selected="false" data-code="503">503</button>
+      </div>
+
+      <div class="badge-wrap">
+        <div class="icon-box" id="iconBox" aria-hidden="true"></div>
+        <div class="http-pill" id="httpPill">HTTP 404</div>
+      </div>
+
+      <h1 id="headline">Halaman Tidak <span class="grad-accent">Ditemukan</span></h1>
+      <p class="desc" id="descText">
+        Tautan yang kamu buka mungkin sudah dipindahkan, dihapus, atau alamat URL-nya sedikit keliru. Silakan kembali ke halaman utama.
+      </p>
+
+      <div class="terminal">
+        <div class="term-head">
+          <div style="display:flex;align-items:center;">
+            <div class="term-dots" aria-hidden="true">
+              <span class="tdot r"></span>
+              <span class="tdot y"></span>
+              <span class="tdot g"></span>
+            </div>
+            <span class="term-title" id="termTitle">http-trace.log</span>
+          </div>
+          <button type="button" class="copy-mini" id="copyLogBtn">Copy Log</button>
+        </div>
+        <div id="termBody"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="primaryBtn">Kembali ke Beranda</button>
+        <button type="button" class="btn btn-secondary" id="secondaryBtn">Halaman Sebelumnya</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Glass Terminal Error Page Template</span>
+    <span>PyLabs Template · Credit by <strong>PyForgeDev</strong></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const ICONS = {
+      '404': '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M9.5 9.5 12.5 12.5M12.5 9.5 9.5 12.5"/></svg>',
+      '500': '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01M13 6.5h5M15 17.5l3 0"/></svg>',
+      '403': '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16.5" r="1"/></svg>',
+      '503': '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+    };
+
+    const ERRORS = {
+      '404': {
+        pill: 'HTTP 404',
+        titleHtml: 'Halaman Tidak <span class="grad-accent">Ditemukan</span>',
+        desc: 'Tautan yang kamu buka mungkin sudah dipindahkan, dihapus, atau alamat URL-nya keliru. Silakan kembali ke beranda atau halaman sebelumnya.',
+        termTitle: 'route-check.log',
+        lines: [
+          { cls: 't-err', text: '> GET /requested-page HTTP/1.1' },
+          { cls: 't-warn', text: '> Status: 404 Not Found' },
+          { cls: 't-muted', text: '> Hint: Periksa ejaan URL atau kembali ke rute utama (/).' }
+        ],
+        primary: 'Kembali ke Beranda',
+        secondary: 'Halaman Sebelumnya'
+      },
+      '500': {
+        pill: 'HTTP 500',
+        titleHtml: 'Server Sedang <span class="grad-accent">Bermasalah</span>',
+        desc: 'Terjadi kesalahan internal saat memproses permintaanmu. Tim teknis sedang memeriksa log server. Coba muat ulang beberapa saat lagi.',
+        termTitle: 'server-trace.log',
+        lines: [
+          { cls: 't-muted', text: '// Runtime Exception Snapshot' },
+          { cls: 't-err', text: 'InternalServerError: Upstream handler failed (500)' },
+          { cls: 't-warn', text: '  at app.core (server/handler.js:142:18)' },
+          { cls: 't-info', text: '  request_id: "REQ-500-A8F2C1"' }
+        ],
+        primary: 'Muat Ulang Halaman',
+        secondary: 'Kembali ke Beranda'
+      },
+      '403': {
+        pill: 'HTTP 403',
+        titleHtml: 'Akses <span class="grad-accent">Dibatasi</span>',
+        desc: 'Akun atau sesi saat ini tidak memiliki izin untuk membuka sumber daya ini. Hubungi administrator jika kamu merasa seharusnya punya akses.',
+        termTitle: 'auth-guard.log',
+        lines: [
+          { cls: 't-err', text: '> ACCESS_DENIED: Policy check failed (403)' },
+          { cls: 't-warn', text: '> Required Scope: workspace:read' },
+          { cls: 't-muted', text: '> Action: Masuk ulang dengan akun yang berwenang.' }
+        ],
+        primary: 'Masuk Ulang',
+        secondary: 'Kembali ke Beranda'
+      },
+      '503': {
+        pill: 'HTTP 503',
+        titleHtml: 'Sedang Dalam <span class="grad-accent">Perawatan</span>',
+        desc: 'Layanan sedang menjalani pemeliharaan terjadwal untuk peningkatan performa. Semua data aman dan layanan akan segera aktif kembali.',
+        termTitle: 'maintenance.log',
+        lines: [
+          { cls: 't-info', text: '> STATUS: 503 Service Unavailable' },
+          { cls: 't-warn', text: '> Window: Scheduled Maintenance in progress' },
+          { cls: 't-muted', text: '> Retry-After: ~15 minutes' }
+        ],
+        primary: 'Cek Status Ulang',
+        secondary: 'Kembali ke Beranda'
+      }
+    };
+
+    let currentCode = '404';
+    const els = {
+      body: document.body,
+      iconBox: document.getElementById('iconBox'),
+      httpPill: document.getElementById('httpPill'),
+      headline: document.getElementById('headline'),
+      descText: document.getElementById('descText'),
+      termTitle: document.getElementById('termTitle'),
+      termBody: document.getElementById('termBody'),
+      primaryBtn: document.getElementById('primaryBtn'),
+      secondaryBtn: document.getElementById('secondaryBtn'),
+      copyLogBtn: document.getElementById('copyLogBtn'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+    }
+
+    function render(code) {
+      currentCode = ERRORS[code] ? code : '404';
+      const item = ERRORS[currentCode];
+      els.body.setAttribute('data-code', currentCode);
+      document.querySelectorAll('.code-btn').forEach(btn => {
+        const active = btn.dataset.code === currentCode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      els.iconBox.innerHTML = ICONS[currentCode];
+      els.httpPill.textContent = item.pill;
+      els.headline.innerHTML = item.titleHtml;
+      els.descText.textContent = item.desc;
+      els.termTitle.textContent = item.termTitle;
+      els.termBody.innerHTML = item.lines.map(l => `<p class="${l.cls}">${l.text}</p>`).join('');
+      els.primaryBtn.textContent = item.primary;
+      els.secondaryBtn.textContent = item.secondary;
+    }
+
+    document.querySelectorAll('.code-btn').forEach(btn => {
+      btn.addEventListener('click', () => render(btn.dataset.code));
+    });
+
+    els.copyLogBtn.addEventListener('click', () => {
+      const txt = ERRORS[currentCode].lines.map(l => l.text).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Log disalin ke clipboard')).catch(() => showToast('Log siap disalin'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Log disalin ke clipboard'); } catch (e) { showToast('Salin manual dari kotak log'); }
+        ta.remove();
+      }
+    });
+
+    els.primaryBtn.addEventListener('click', () => {
+      if (currentCode === '500' || currentCode === '503') {
+        showToast('Memuat ulang status layanan...');
+      } else if (currentCode === '403') {
+        showToast('Mengarahkan ke halaman login (/login)');
+      } else {
+        showToast('Mengarahkan ke beranda (/)');
+      }
+    });
+
+    els.secondaryBtn.addEventListener('click', () => {
+      showToast('Kembali ke halaman sebelumnya');
+    });
+
+    // Support URL query ?code=500|403|503|404
+    const qCode = new URLSearchParams(window.location.search).get('code');
+    render(qCode && ERRORS[qCode] ? qCode : '404');
+  </script>
+</body>
+</html>
