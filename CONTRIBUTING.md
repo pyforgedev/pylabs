@@ -6,11 +6,9 @@ Thanks for taking a look at pylabs. This repo is a Python monorepo of small, sel
 
 ```
 pylabs/
-├── labs/            # one directory per lab, each a uv workspace member
-│   └── <lab-name>/
-│       ├── pyproject.toml
-│       ├── src/<package>/
-│       └── tests/
+├── labs/
+│   ├── projects/<name>/     # apps, demos, walkthrough previews
+│   └── templates/<kind>/    # template galleries
 ├── pyproject.toml   # workspace root: dev tools and lint config
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -19,11 +17,13 @@ pylabs/
 
 ## Adding a lab
 
-1. Create `labs/<lab-name>/` (lowercase, hyphenated).
-2. If the lab has Python code: add a `pyproject.toml` with `name = "<lab-name>"` and `requires-python = ">=3.12"`, put code in `labs/<lab-name>/src/<package>/` and tests in `labs/<lab-name>/tests/`.
+1. Pick a folder: `labs/projects/<name>/` for apps and previews, `labs/templates/<kind>/` for template galleries (lowercase, hyphenated).
+2. If the lab has Python code: add a `pyproject.toml` with `name = "<name>"` and `requires-python = ">=3.12"`, put code in `src/<package>/` and tests in `tests/`.
    Non-Python labs (static previews, PHP, etc.) need no `pyproject.toml`; add them to `exclude` in the root `pyproject.toml` so the uv workspace skips them.
-3. Run `uv sync` from the repo root so the workspace picks it up.
-4. Add a line under `[Unreleased]` in `CHANGELOG.md`.
+3. If the lab has a static preview at `index.html`, the Pages workflow publishes it at `https://pyforgedev.github.io/pylabs/<path>/` automatically.
+4. Add a `README.md` in the lab folder and a row in the root `README.md` Labs table.
+5. Run `uv sync` from the repo root after adding a Python lab.
+6. Add a line under `[Unreleased]` in `CHANGELOG.md`.
 
 ## Development
 

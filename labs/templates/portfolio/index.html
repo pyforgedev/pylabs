@@ -138,7 +138,7 @@
   <div class="shell">
     <div class="toolbar">
       <div class="left-group">
-        <a class="pylabs-badge" href="../" style="text-decoration:none">PyLabs</a>
+        <a class="pylabs-badge" href="../../" style="text-decoration:none">PyLabs</a>
         <div class="tabs" id="tabBar" role="tablist" aria-label="Pilih template portofolio PyLabs"></div>
       </div>
       <div class="controls">
@@ -166,7 +166,7 @@
       { slug: 'portfolio-02-dark-studio',   label: '02 Dark Studio',   persona: 'John Doe' },
       { slug: 'portfolio-03-carbon-lime',   label: '03 Carbon Lime',   persona: 'Alex Pratama' },
       { slug: 'portfolio-04-obsidian-wire', label: '04 Obsidian Wire', persona: 'Raka Wijaya' },
-    ].map(t => ({ ...t, url: `templates/${t.slug}.html` }));
+    ].map(t => ({ ...t, url: `${t.slug}.html` }));
 
     const tabBar = document.getElementById('tabBar');
     const metaPill = document.getElementById('metaPill');

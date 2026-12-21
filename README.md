@@ -1,6 +1,6 @@
 # pylabs
 
-Python labs and experiments. A small monorepo of self-contained labs, managed with [uv](https://docs.astral.sh/uv/).
+Labs, templates, and experiments. A small monorepo managed with [uv](https://docs.astral.sh/uv/).
 
 ## Requirements
 
@@ -9,10 +9,10 @@ Python labs and experiments. A small monorepo of self-contained labs, managed wi
 
 ## Labs
 
-| Lab | Description | Preview | Source |
-|---|---|---|---|
-| [medshop](labs/medshop/) | Health-supplies storefront, PHP + MySQL, Docker-ready | [Live preview](https://pyforgedev.github.io/pylabs/medshop/) · [index.html](labs/medshop/index.html) | [Download](labs/medshop/README.md#download) |
-| [portfolio-templates](labs/portfolio-templates/) | Four single-file portfolio templates with a preview gallery | [Live gallery](https://pyforgedev.github.io/pylabs/portfolio-templates/) | [Download](labs/portfolio-templates/README.md#download) |
+| Lab | Kind | Description | Preview | Source |
+|---|---|---|---|---|
+| [medshop](labs/projects/medshop/) | project | Health-supplies storefront, PHP + MySQL, Docker-ready | [Live preview](https://pyforgedev.github.io/pylabs/projects/medshop/) · [index.html](labs/projects/medshop/index.html) | [Download](labs/projects/medshop/README.md#download) |
+| [portfolio](labs/templates/portfolio/) | template | Four single-file portfolio templates with a preview gallery | [Live gallery](https://pyforgedev.github.io/pylabs/templates/portfolio/) | [Download](labs/templates/portfolio/README.md#download) |
 
 ## Quickstart
 
@@ -25,16 +25,21 @@ uv run ruff check .
 
 ```
 pylabs/
-├── labs/            # one directory per lab (uv workspace member)
-├── pyproject.toml   # workspace root: dev tools and lint config
-├── CHANGELOG.md     # Keep a Changelog
-├── CONTRIBUTING.md  # layout rules and PR checklist
-└── LICENSE          # MIT
+├── labs/
+│   ├── projects/<name>/     # apps, demos, walkthrough previews
+│   └── templates/<kind>/    # template galleries
+├── .github/
+│   ├── workflows/pages.yml  # publishes every labs/<kind>/<name>/index.html
+│   └── pages/index.html     # hub page template
+├── pyproject.toml           # workspace root: dev tools and lint config
+├── CHANGELOG.md             # Keep a Changelog
+├── CONTRIBUTING.md          # layout rules and PR checklist
+└── LICENSE                  # MIT
 ```
 
 ## Adding a lab
 
-Create `labs/<lab-name>/` with its own `pyproject.toml`, code under `src/<package>/`, and tests under `tests/`. Then run `uv sync`. Full rules in `CONTRIBUTING.md`.
+Create `labs/projects/<name>/` or `labs/templates/<kind>/`. Keep a static preview at `index.html` in that folder and add a `README.md`. Python labs also get a `pyproject.toml`, code under `src/<package>/`, and tests under `tests/`. Full rules in `CONTRIBUTING.md`.
 
 ## License
 

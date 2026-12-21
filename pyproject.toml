@@ -10,9 +10,9 @@ requires-python = ">=3.12"
 package = false
 
 [tool.uv.workspace]
-members = ["labs/*"]
+members = ["labs/*/*"]
 # Non-Python labs (static previews, PHP, etc.) have no pyproject.toml
-exclude = ["labs/medshop", "labs/portfolio-templates"]
+exclude = ["labs/projects/medshop", "labs/templates/portfolio"]
 
 [dependency-groups]
 dev = ["ruff>=0.6"]
