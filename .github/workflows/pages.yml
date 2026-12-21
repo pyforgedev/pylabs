@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "labs/medshop/**"
+      - "labs/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,8 +26,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+
+      # Each labs/<name>/ with an index.html becomes /pylabs/<name>/
+      - name: Build site
+        run: |
+          mkdir -p _site
+          links=""
+          for d in labs/*/; do
+            [ -f "$d/index.html" ] || continue
+            name=$(basename "$d")
+            mkdir -p "_site/$name"
+            cp -r "$d/." "_site/$name/"
+            links="$links<li><a href=\"$name/\">$name</a></li>"
+          done
+          sed "s|<!--LABS-->|$links|" .github/pages/index.html > _site/index.html
+          find _site -maxdepth 2 -name index.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: labs/medshop
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
