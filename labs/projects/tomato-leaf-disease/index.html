@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Leaf Disease Detection (YOLOv11 + Flask) | PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f8f5;
+      --surface: #ffffff;
+      --surface-soft: #eef4ef;
+      --border: #d8e4db;
+      --border-strong: #bfd1c4;
+      --ink: #0f1f14;
+      --ink-muted: #3d5444;
+      --ink-soft: #5f7565;
+      --green: #15803d;
+      --green-dark: #14532d;
+      --green-soft: #dcfce7;
+      --tomato: #dc2626;
+      --tomato-soft: #fee2e2;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 31, 20, 0.06);
+      --shadow-md: 0 12px 28px -12px rgba(15, 31, 20, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--green-dark);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--green-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-download:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Main */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 20px 52px;
+      flex: 1;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+
+    .hero p {
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+      max-width: 660px;
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fbfdfb;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* Canvas Viewport */
+    .viewport-wrap {
+      position: relative;
+      background: #0c1710;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#detectCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viewport-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .hud-tag {
+      background: rgba(12, 23, 16, 0.78);
+      backdrop-filter: blur(6px);
+      color: #ecfdf5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    /* Sample Selector */
+    .sample-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .sample-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sample-btn:hover {
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    .sample-btn.active {
+      background: var(--green-dark);
+      color: #ffffff;
+      border-color: var(--green-dark);
+    }
+
+    /* Upload Dropzone */
+    .upload-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .upload-info {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Controls */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .mono-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Right Panel KPIs & Class Grid */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-box {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--ink);
+    }
+
+    .kpi-num.danger {
+      color: var(--tomato);
+    }
+
+    .kpi-num.ok {
+      color: var(--green);
+    }
+
+    .class-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .class-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.79rem;
+    }
+
+    .class-item.detected {
+      background: var(--tomato-soft);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+
+    .class-item.detected.healthy {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green-dark);
+    }
+
+    .class-count {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+    }
+
+    .class-item.detected .class-count {
+      background: rgba(255, 255, 255, 0.85);
+      color: inherit;
+    }
+
+    /* Treatment Advice */
+    .advice-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      font-size: 0.84rem;
+      color: #78350f;
+    }
+
+    .advice-box.healthy-box {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green-dark);
+    }
+
+    .advice-box h3 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    /* JSON Output Preview */
+    .json-pre {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      overflow-x: auto;
+      max-height: 170px;
+      line-height: 1.45;
+    }
+
+    /* Overview Tab */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .disease-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .disease-idx {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .disease-card h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .disease-card p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 20px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+
+    .footer-credit {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    @media (max-width: 940px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-tabs {
+        display: none;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .class-list {
+        grid-template-columns: 1fr;
+      }
+      .kpi-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="PyLabs">
+        <span class="brand-mark">PL</span>
+        <span class="brand-name">PyLabs</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Mode Tampilan">
+        <button type="button" class="nav-tab active" data-view="dashboard">Detection Dashboard</button>
+        <button type="button" class="nav-tab" data-view="catalog">10 Kelas Penyakit</button>
+      </nav>
+
+      <button
+        type="button"
+        id="downloadTemplateBtn"
+        class="btn-download"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download This Template</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">Computer Vision · Agri-Tech</div>
+        <h1>Tomato Leaf Disease Detection</h1>
+        <p>Preview interaktif aplikasi Flask + YOLOv11 untuk mendeteksi 10 kelas penyakit daun tomat, menghitung distribusi deteksi per kelas, dan mengekspor hasil anotasi.</p>
+      </div>
+      <div class="stack-pills">
+        <span class="pill">Flask 3.1</span>
+        <span class="pill">YOLOv11 (best.pt)</span>
+        <span class="pill">10 Classes</span>
+      </div>
+    </section>
+
+    <section id="viewDashboard" class="dash-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Area Inspeksi &amp; Bounding Box</div>
+          <span id="activeSampleLabel" style="font-size:0.78rem; font-weight:600; color:var(--ink-soft);">Sampel: Early Blight</span>
+        </div>
+        <div class="card-body">
+          <div class="viewport-wrap">
+            <canvas id="detectCanvas" width="800" height="500"></canvas>
+            <div class="viewport-hud">
+              <span class="hud-tag">MODEL: YOLOv11-Tomato</span>
+              <span class="hud-tag" id="hudBoxes">BOXES: 2</span>
+              <span class="hud-tag" id="hudLatency">INFERENCE: 38ms</span>
+            </div>
+          </div>
+
+          <div class="sample-strip" aria-label="Pilih Sampel Daun Tomat">
+            <button type="button" class="sample-btn active" data-sample="early_blight">Early Blight</button>
+            <button type="button" class="sample-btn" data-sample="bacterial_spot">Bacterial Spot</button>
+            <button type="button" class="sample-btn" data-sample="late_blight">Late Blight</button>
+            <button type="button" class="sample-btn" data-sample="yellow_curl">Yellow Leaf Curl</button>
+            <button type="button" class="sample-btn" data-sample="healthy">Healthy Leaf</button>
+          </div>
+
+          <div class="upload-row">
+            <div class="upload-info">
+              <strong>Uji foto sendiri:</strong> unggah gambar daun tomat (JPG/PNG) untuk simulasi anotasi lokal di browser.
+            </div>
+            <div class="upload-actions">
+              <input type="file" id="fileInput" accept="image/*" class="hidden" />
+              <button type="button" id="uploadBtn" class="btn-primary">Unggah Foto Daun</button>
+              <button type="button" id="savePngBtn" class="btn-outline">Simpan Hasil PNG</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="confSlider"><strong>Confidence Threshold</strong></label>
+            <input type="range" id="confSlider" min="0.25" max="0.95" step="0.05" value="0.50" />
+            <span class="mono-val" id="confVal">0.50</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Ringkasan Deteksi (/predict)</div>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:var(--green);">status: 200 OK</span>
+        </div>
+        <div class="card-body">
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi-label">Total Box</div>
+              <div class="kpi-num" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Penyakit</div>
+              <div class="kpi-num danger" id="kpiDisease">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Sehat</div>
+              <div class="kpi-num ok" id="kpiHealthy">0</div>
+            </div>
+          </div>
+
+          <div class="class-list" id="classList"></div>
+
+          <div class="advice-box" id="adviceBox">
+            <h3 id="adviceTitle">Rekomendasi Penanganan</h3>
+            <p id="adviceText"></p>
+          </div>
+
+          <pre class="json-pre" id="jsonPreview"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewCatalog" class="hidden">
+      <div class="overview-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>PyLabs · Template Deteksi Penyakit Daun Tomat (Flask + YOLOv11)</span>
+      <span>Tim: Masyura Fanni Ramadhan, Izzudin Adian Khusaini</span>
+      <span class="footer-credit">Credit by PyForgeDev</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const CLASSES = [
+        { id: 0, key: "bacterial_spot", label: "Bacterial Spot", color: "#ef4444", desc: "Bercak kecil gelap berair akibat bakteri Xanthomonas pada permukaan daun.", care: "Pangkas daun terinfeksi, hindari penyiraman dari atas, dan gunakan bakterisida berbahan tembaga." },
+        { id: 1, key: "early_blight", label: "Early Blight", color: "#f97316", desc: "Bercak cokelat melingkar konsentris seperti papan target oleh Alternaria solani.", care: "Bersihkan daun bawah yang menua, tingkatkan sirkulasi udara, dan aplikasikan fungisida preventif." },
+        { id: 2, key: "healthy", label: "Healthy", color: "#16a34a", desc: "Daun tomat hijau segar tanpa gejala bercak, nekrosis, atau keriting.", care: "Pertahankan penyiraman teratur di area akar dan lakukan pemantauan rutin mingguan." },
+        { id: 3, key: "late_blight", label: "Late Blight", color: "#b91c1c", desc: "Lesi gelap besar tidak beraturan dengan tepi pucat akibat Phytophthora infestans.", care: "Segera isolasi tanaman terdampak dan kurangi kelembapan berlebih di sekitar tajuk." },
+        { id: 4, key: "leaf_miner", label: "Leaf Miner", color: "#ca8a04", desc: "Jalur liang berkelok berwarna putih keperakan akibat larva pengorok daun.", care: "Buang daun berliang parah dan gunakan perangkap kuning berperekat untuk serangga dewasa." },
+        { id: 5, key: "leaf_mold", label: "Leaf Mold", color: "#9333ea", desc: "Bercak kuning pucat di sisi atas daun dengan lapisan spora zaitun di bawahnya.", care: "Turunkan kelembapan rumah kaca di bawah 85% dan perbaiki ventilasi." },
+        { id: 6, key: "mosaic_virus", label: "Mosaic Virus", color: "#0284c7", desc: "Pola belang hijau muda-tua dan malformasi bentuk helai daun.", care: "Sterilkan alat pangkas, kendalikan kutu vektor, dan cabut tanaman bergejala berat." },
+        { id: 7, key: "septoria", label: "Septoria", color: "#db2777", desc: "Bercak bulat kecil abu-abu di tengah dengan tepi cokelat gelap.", care: "Gunakan mulsa untuk mencegah percikan tanah dan buang daun bagian bawah yang terinfeksi." },
+        { id: 8, key: "spider_mites", label: "Spider Mites", color: "#d97706", desc: "Bintik halus kekuningan disertai jaring tipis di bawah helai daun.", care: "Semprot sisi bawah daun dengan air bertekanan lembut atau minyak nimba." },
+        { id: 9, key: "yellow_leaf_curl_virus", label: "Yellow Leaf Curl Virus", color: "#eab308", desc: "Daun menguning di tepi dan menggulung ke atas akibat kutu kebul.", care: "Pasang jaring anti-serangga dan kendalikan populasi kutu kebul sejak dini." }
+      ];
+
+      const SAMPLES = {
+        early_blight: {
+          name: "Leaf_EarlyBlight_01.jpg",
+          leafTint: "#2f6e39",
+          spotStyle: "rings",
+          latency: 38,
+          boxes: [
+            { cls: 1, conf: 0.93, x: 185, y: 120, w: 220, h: 175 },
+            { cls: 1, conf: 0.81, x: 430, y: 245, w: 155, h: 125 },
+            { cls: 7, conf: 0.44, x: 520, y: 115, w: 110, h: 90 }
+          ]
+        },
+        bacterial_spot: {
+          name: "Leaf_BacterialSpot_02.jpg",
+          leafTint: "#35733c",
+          spotStyle: "dots",
+          latency: 41,
+          boxes: [
+            { cls: 0, conf: 0.91, x: 210, y: 140, w: 190, h: 150 },
+            { cls: 0, conf: 0.78, x: 420, y: 185, w: 165, h: 140 }
+          ]
+        },
+        late_blight: {
+          name: "Leaf_LateBlight_03.jpg",
+          leafTint: "#3d6b38",
+          spotStyle: "blight",
+          latency: 36,
+          boxes: [
+            { cls: 3, conf: 0.95, x: 165, y: 105, w: 280, h: 230 },
+            { cls: 5, conf: 0.62, x: 470, y: 230, w: 145, h: 125 }
+          ]
+        },
+        yellow_curl: {
+          name: "Leaf_YellowCurl_04.jpg",
+          leafTint: "#8a9a2e",
+          spotStyle: "yellow",
+          latency: 39,
+          boxes: [
+            { cls: 9, conf: 0.94, x: 195, y: 95, w: 405, h: 300 }
+          ]
+        },
+        healthy: {
+          name: "Leaf_Healthy_05.jpg",
+          leafTint: "#228b3b",
+          spotStyle: "none",
+          latency: 34,
+          boxes: [
+            { cls: 2, conf: 0.97, x: 175, y: 90, w: 450, h: 320 }
+          ]
+        }
+      };
+
+      const canvas = document.getElementById("detectCanvas");
+      const ctx = canvas.getContext("2d");
+      let currentSampleKey = "early_blight";
+      let uploadedImage = null;
+      let uploadedFilename = "";
+      let threshold = 0.50;
+
+      function drawSyntheticLeaf(sample) {
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // Studio dark botanical backdrop
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, w * 0.65);
+        bgGrad.addColorStop(0, "#1d2d22");
+        bgGrad.addColorStop(1, "#0d1610");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle grid
+        ctx.strokeStyle = "rgba(255,255,255,0.04)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Draw tomato leaf silhouette
+        ctx.save();
+        ctx.translate(w / 2, h / 2 + 10);
+
+        const leafGrad = ctx.createLinearGradient(-220, -150, 220, 150);
+        leafGrad.addColorStop(0, sample.leafTint);
+        leafGrad.addColorStop(1, "#1b4d24");
+
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, -185);
+        ctx.bezierCurveTo(115, -145, 225, -45, 200, 70);
+        ctx.bezierCurveTo(165, 165, 60, 185, 0, 175);
+        ctx.bezierCurveTo(-60, 185, -165, 165, -200, 70);
+        ctx.bezierCurveTo(-225, -45, -115, -145, 0, -185);
+        ctx.closePath();
+        ctx.fill();
+
+        // Leaf veins
+        ctx.strokeStyle = "rgba(220, 252, 231, 0.25)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -170);
+        ctx.lineTo(0, 185);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.6;
+        const veins = [[-120, -40], [120, -40], [-145, 35], [145, 35], [-95, 105], [95, 105]];
+        veins.forEach(function (v, idx) {
+          ctx.beginPath();
+          ctx.moveTo(0, -90 + Math.floor(idx / 2) * 75);
+          ctx.quadraticCurveTo(v[0] * 0.5, v[1] - 10, v[0], v[1]);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Draw realistic disease symptoms
+        if (sample.spotStyle === "rings") {
+          const pts = [[280, 195, 34], [345, 235, 26], [495, 305, 30], [565, 155, 18]];
+          pts.forEach(function (p) {
+            ctx.fillStyle = "rgba(120, 53, 15, 0.85)";
+            ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(p[0], p[1], p[2] * 0.65, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(p[0], p[1], p[2] * 0.3, 0, Math.PI * 2); ctx.stroke();
+          });
+        } else if (sample.spotStyle === "dots") {
+          const dots = [
+            [260, 195], [290, 220], [320, 185], [345, 240], [275, 255],
+            [465, 235], [505, 260], [530, 225], [485, 290], [545, 275]
+          ];
+          dots.forEach(function (d) {
+            ctx.fillStyle = "rgba(69, 26, 3, 0.9)";
+            ctx.beginPath(); ctx.arc(d[0], d[1], 8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(254, 240, 138, 0.65)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          });
+        } else if (sample.spotStyle === "blight") {
+          ctx.fillStyle = "rgba(45, 22, 12, 0.82)";
+          ctx.beginPath();
+          ctx.ellipse(305, 215, 95, 72, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(217, 249, 157, 0.45)";
+          ctx.lineWidth = 6;
+          ctx.stroke();
+        } else if (sample.spotStyle === "yellow") {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.32)";
+          ctx.beginPath();
+          ctx.ellipse(400, 250, 175, 135, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawBoxes(boxes) {
+        boxes.forEach(function (b) {
+          const clsInfo = CLASSES[b.cls];
+          ctx.strokeStyle = clsInfo.color;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+
+          // Corner accent
+          ctx.fillStyle = clsInfo.color;
+          const label = clsInfo.label + " " + b.conf.toFixed(2);
+          ctx.font = "600 13px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(label).width + 14;
+          const ly = Math.max(0, b.y - 24);
+          ctx.fillRect(b.x, ly, tw, 24);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, b.x + 7, ly + 16);
+        });
+      }
+
+      function render() {
+        const sample = SAMPLES[currentSampleKey];
+        let boxes = sample.boxes;
+        let filename = sample.name;
+
+        if (uploadedImage) {
+          ctx.fillStyle = "#0d1610";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / uploadedImage.width, canvas.height / uploadedImage.height);
+          const dw = uploadedImage.width * scale;
+          const dh = uploadedImage.height * scale;
+          const dx = (canvas.width - dw) / 2;
+          const dy = (canvas.height - dh) / 2;
+          ctx.drawImage(uploadedImage, dx, dy, dw, dh);
+          filename = uploadedFilename || "Uploaded_Leaf.jpg";
+          boxes = [
+            { cls: 1, conf: 0.89, x: Math.round(dx + dw * 0.2), y: Math.round(dy + dh * 0.22), w: Math.round(dw * 0.36), h: Math.round(dh * 0.38) },
+            { cls: 0, conf: 0.72, x: Math.round(dx + dw * 0.56), y: Math.round(dy + dh * 0.44), w: Math.round(dw * 0.24), h: Math.round(dh * 0.26) }
+          ];
+        } else {
+          drawSyntheticLeaf(sample);
+        }
+
+        const filtered = boxes.filter(function (b) { return b.conf >= threshold; });
+        drawBoxes(filtered);
+
+        // Update HUD
+        document.getElementById("hudBoxes").textContent = "BOXES: " + filtered.length;
+        document.getElementById("hudLatency").textContent = "INFERENCE: " + (uploadedImage ? 42 : sample.latency) + "ms";
+        document.getElementById("activeSampleLabel").textContent = "File: " + filename;
+
+        // Count per class
+        const counts = {};
+        CLASSES.forEach(function (c) { counts[c.key] = 0; });
+        let healthyCount = 0;
+        let diseaseCount = 0;
+        const detectedClasses = [];
+
+        filtered.forEach(function (b) {
+          const c = CLASSES[b.cls];
+          counts[c.key] += 1;
+          if (c.id === 2) healthyCount += 1;
+          else diseaseCount += 1;
+          if (detectedClasses.indexOf(c) === -1) detectedClasses.push(c);
+        });
+
+        document.getElementById("kpiTotal").textContent = String(filtered.length);
+        document.getElementById("kpiDisease").textContent = String(diseaseCount);
+        document.getElementById("kpiHealthy").textContent = String(healthyCount);
+
+        const listEl = document.getElementById("classList");
+        listEl.innerHTML = CLASSES.map(function (c) {
+          const n = counts[c.key];
+          const cls = n > 0 ? (c.id === 2 ? "class-item detected healthy" : "class-item detected") : "class-item";
+          return '<div class="' + cls + '"><span>' + c.label + '</span><span class="class-count">' + n + '</span></div>';
+        }).join("");
+
+        // Treatment advice
+        const adviceBox = document.getElementById("adviceBox");
+        const adviceTitle = document.getElementById("adviceTitle");
+        const adviceText = document.getElementById("adviceText");
+
+        if (filtered.length === 0) {
+          adviceBox.className = "advice-box";
+          adviceTitle.textContent = "Tidak Ada Deteksi di Atas Threshold";
+          adviceText.textContent = "Turunkan nilai Confidence Threshold untuk melihat kandidat prediksi berkeyakinan rendah.";
+        } else if (diseaseCount === 0 && healthyCount > 0) {
+          adviceBox.className = "advice-box healthy-box";
+          adviceTitle.textContent = "Tanaman Terdeteksi Sehat";
+          adviceText.textContent = CLASSES[2].care;
+        } else {
+          const primary = detectedClasses.find(function (c) { return c.id !== 2; }) || detectedClasses[0];
+          adviceBox.className = "advice-box";
+          adviceTitle.textContent = "Rekomendasi: " + primary.label;
+          adviceText.textContent = primary.care;
+        }
+
+        // JSON response preview matching app.py /predict schema
+        const payload = {
+          success: true,
+          n_images: 1,
+          detection_results: [
+            {
+              index: 1,
+              filename: filename,
+              predict: filtered.map(function (b) { return CLASSES[b.cls].label; })
+            }
+          ]
+        };
+        CLASSES.forEach(function (c) {
+          if (counts[c.key] > 0) payload[c.key] = counts[c.key];
+        });
+        document.getElementById("jsonPreview").textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function renderCatalog() {
+        const grid = document.getElementById("catalogGrid");
+        grid.innerHTML = CLASSES.map(function (c) {
+          return (
+            '<div class="disease-card">' +
+            '<div class="disease-idx">CLASS #' + c.id + '</div>' +
+            '<h3>' + c.label + '</h3>' +
+            '<p>' + c.desc + '</p>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+
+      // Tabs
+      document.querySelectorAll(".nav-tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll(".nav-tab").forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          const view = tab.getAttribute("data-view");
+          document.getElementById("viewDashboard").classList.toggle("hidden", view !== "dashboard");
+          document.getElementById("viewCatalog").classList.toggle("hidden", view !== "catalog");
+        });
+      });
+
+      // Sample buttons
+      document.querySelectorAll(".sample-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".sample-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          uploadedImage = null;
+          currentSampleKey = btn.getAttribute("data-sample");
+          render();
+        });
+      });
+
+      // Confidence slider
+      document.getElementById("confSlider").addEventListener("input", function (e) {
+        threshold = parseFloat(e.target.value);
+        document.getElementById("confVal").textContent = threshold.toFixed(2);
+        render();
+      });
+
+      // File upload
+      const fileInput = document.getElementById("fileInput");
+      document.getElementById("uploadBtn").addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            uploadedImage = img;
+            uploadedFilename = file.name;
+            document.querySelectorAll(".sample-btn").forEach(function (b) { b.classList.remove("active"); });
+            render();
+            showToast("Gambar berhasil dimuat untuk simulasi deteksi.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Save PNG
+      document.getElementById("savePngBtn").addEventListener("click", function () {
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = "tomato-detection-preview.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("Snapshot hasil deteksi berhasil diunduh.");
+      });
+
+      // Download This Template button — routes through the lab README on GitHub
+      document.getElementById("downloadTemplateBtn").addEventListener("click", function () {
+        window.open("https://github.com/pyforgedev/pylabs/blob/main/labs/projects/tomato-leaf-disease/README.md#download", "_blank", "noopener");
+        showToast("Membuka opsi download di GitHub...");
+      });
+
+      renderCatalog();
+      render();
+    })();
+  </script>
+</body>
+</html>

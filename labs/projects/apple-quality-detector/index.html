@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple Quality Detector (YOLOv8 + Flask) | PyLabs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-soft: #f4f2ed;
+      --border: #e6e2d8;
+      --border-strong: #cfc9bc;
+      --ink: #18181b;
+      --ink-muted: #52525b;
+      --ink-soft: #71717a;
+      --fresh: #15803d;
+      --fresh-soft: #dcfce7;
+      --stale: #be123c;
+      --stale-soft: #ffe4e6;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.06);
+      --shadow-md: 0 12px 28px -12px rgba(24, 24, 27, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--stale);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-download:hover {
+      background: var(--stale);
+      transform: translateY(-1px);
+    }
+
+    /* Main */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 20px 52px;
+      flex: 1;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--stale-soft);
+      color: var(--stale);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+    }
+
+    .hero p {
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+      max-width: 660px;
+    }
+
+    .stack-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Layout Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fdfcfa;
+    }
+
+    .card-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* Canvas Stage */
+    .stage-wrap {
+      position: relative;
+      background: #141312;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+    }
+
+    canvas#appleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hud-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-chip {
+      background: rgba(20, 19, 18, 0.8);
+      backdrop-filter: blur(6px);
+      color: #faf9f6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .hud-chip.live {
+      background: rgba(190, 18, 60, 0.9);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Batch Presets & Controls */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .preset-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .preset-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .control-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--stale);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #9f1239;
+    }
+
+    .btn-fresh {
+      background: var(--fresh);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--stale);
+      cursor: pointer;
+    }
+
+    .mono-val {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    /* Telemetry Panel */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      padding: 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .kpi-card.fresh {
+      background: var(--fresh-soft);
+      border-color: #86efac;
+    }
+
+    .kpi-card.stale {
+      background: var(--stale-soft);
+      border-color: #fda4af;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+
+    .kpi-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .kpi-card.fresh .kpi-val { color: var(--fresh); }
+    .kpi-card.stale .kpi-val { color: var(--stale); }
+
+    /* Freshness Bar */
+    .meter-wrap {
+      margin-bottom: 16px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--stale-soft);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--fresh);
+      transition: width 0.25s ease;
+    }
+
+    /* Detection List */
+    .det-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+
+    .det-table th,
+    .det-table td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .det-table th {
+      color: var(--ink-soft);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge.fresh {
+      background: var(--fresh-soft);
+      color: var(--fresh);
+    }
+
+    .badge.stale {
+      background: var(--stale-soft);
+      color: var(--stale);
+    }
+
+    .json-pre {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #18181b;
+      color: #e4e4e7;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 20px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+
+    .footer-credit {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    @media (max-width: 940px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-switch {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="PyLabs">
+        <span class="brand-mark">PL</span>
+        <span class="brand-name">PyLabs</span>
+      </a>
+
+      <div class="mode-switch" role="tablist" aria-label="Mode Deteksi">
+        <button type="button" class="mode-btn active" data-mode="batch">Image Detection (/imgpred)</button>
+        <button type="button" class="mode-btn" data-mode="camera">Real-Time Camera (/video_feed)</button>
+      </div>
+
+      <button
+        type="button"
+        id="downloadTemplateBtn"
+        class="btn-download"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download This Template</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-tag">Quality Inspection · Computer Vision</div>
+        <h1>Apple Quality Detector &amp; Automatic Counting</h1>
+        <p>Preview interaktif aplikasi Flask + YOLOv8 untuk klasifikasi apel segar (Fresh) dan tidak segar (Stale), penghitungan otomatis, serta simulasi kamera konveyor real-time.</p>
+      </div>
+      <div class="stack-pills">
+        <span class="pill">Flask</span>
+        <span class="pill">YOLOv8 (best.pt)</span>
+        <span class="pill">OpenCV + MJPEG</span>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="stageTitle">Inspeksi Gambar Batch</div>
+          <span id="stageStatus" style="font-size:0.78rem; font-weight:700; color:var(--fresh);">Siap</span>
+        </div>
+        <div class="card-body">
+          <div class="stage-wrap">
+            <canvas id="appleCanvas" width="800" height="500"></canvas>
+            <div class="hud-overlay">
+              <span class="hud-chip" id="hudModel">YOLOv8 · best.pt</span>
+              <span class="hud-chip" id="hudMode">MODE: BATCH IMAGE</span>
+              <span class="hud-chip" id="hudCount">FRESH: 0 | STALE: 0</span>
+            </div>
+          </div>
+
+          <div id="batchControls">
+            <div class="preset-bar" aria-label="Pilih Batch Sampel">
+              <button type="button" class="preset-btn active" data-batch="mixed">Batch Campuran (5 Apel)</button>
+              <button type="button" class="preset-btn" data-batch="fresh_crate">Grade A Segar (4 Apel)</button>
+              <button type="button" class="preset-btn" data-batch="stale_batch">Sortir Busuk (4 Apel)</button>
+              <button type="button" class="preset-btn" data-batch="warehouse">Inspeksi Gudang (6 Apel)</button>
+            </div>
+
+            <div class="control-bar">
+              <div style="font-size:0.83rem; color:var(--ink-muted);">
+                <strong>Unggah foto apel:</strong> dukung JPG, PNG, WEBP untuk simulasi anotasi lokal.
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="file" id="appleUpload" accept="image/*" class="hidden" />
+                <button type="button" id="uploadBtn" class="btn-primary">Unggah Foto Apel</button>
+                <button type="button" id="saveSnapBtn" class="btn-outline">Simpan Snapshot PNG</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cameraControls" class="hidden">
+            <div class="control-bar" style="margin-top:14px;">
+              <div style="font-size:0.83rem; color:var(--ink-muted);">
+                <strong>Simulasi Conveyor MJPEG:</strong> mensimulasikan stream <code>/video_feed</code> beserta bounding box real-time.
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="toggleCamBtn" class="btn-fresh">Mulai Stream Kamera</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="confSlider"><strong>Confidence Threshold</strong></label>
+            <input type="range" id="confSlider" min="0.25" max="0.95" step="0.05" value="0.50" />
+            <span class="mono-val" id="confVal">0.50</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Automatic Counting Telemetry</div>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:var(--ink-soft);">2 Classes</span>
+        </div>
+        <div class="card-body">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Apel</div>
+              <div class="kpi-val" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Skor Kesegaran</div>
+              <div class="kpi-val" id="kpiRate">0%</div>
+            </div>
+            <div class="kpi-card fresh">
+              <div class="kpi-label">Fresh Apple</div>
+              <div class="kpi-val" id="kpiFresh">0</div>
+            </div>
+            <div class="kpi-card stale">
+              <div class="kpi-label">Stale Apple</div>
+              <div class="kpi-val" id="kpiStale">0</div>
+            </div>
+          </div>
+
+          <div class="meter-wrap">
+            <div class="meter-head">
+              <span>Rasio Fresh vs Stale</span>
+              <span id="meterLabel">0% Fresh</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="meterFill" style="width:0%;"></div>
+            </div>
+          </div>
+
+          <table class="det-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kelas</th>
+                <th>Confidence</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="detTableBody"></tbody>
+          </table>
+
+          <pre class="json-pre" id="jsonBox"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>PyLabs · Template Deteksi Kualitas Apel (Flask + YOLOv8)</span>
+      <span>Tim: Bagus Dwi Prasetya, Dellya Dievha Paramytha, Masyura Fanni Ramadhan, Natasya Nurhadiyanti, Risma Dwi Zulianti, Satria Dioufan Artha Desanta</span>
+      <span class="footer-credit">Credit by PyForgeDev</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const BATCHES = {
+        mixed: [
+          { x: 180, y: 170, r: 58, cls: 0, conf: 0.95 },
+          { x: 370, y: 165, r: 60, cls: 1, conf: 0.89 },
+          { x: 575, y: 180, r: 56, cls: 0, conf: 0.92 },
+          { x: 270, y: 345, r: 60, cls: 0, conf: 0.87 },
+          { x: 500, y: 345, r: 58, cls: 1, conf: 0.84 }
+        ],
+        fresh_crate: [
+          { x: 215, y: 175, r: 62, cls: 0, conf: 0.96 },
+          { x: 430, y: 170, r: 60, cls: 0, conf: 0.94 },
+          { x: 615, y: 245, r: 58, cls: 0, conf: 0.91 },
+          { x: 310, y: 340, r: 62, cls: 0, conf: 0.93 }
+        ],
+        stale_batch: [
+          { x: 210, y: 185, r: 58, cls: 1, conf: 0.92 },
+          { x: 410, y: 175, r: 60, cls: 1, conf: 0.88 },
+          { x: 590, y: 240, r: 56, cls: 1, conf: 0.90 },
+          { x: 315, y: 345, r: 58, cls: 0, conf: 0.64 }
+        ],
+        warehouse: [
+          { x: 155, y: 160, r: 52, cls: 0, conf: 0.94 },
+          { x: 325, y: 155, r: 54, cls: 0, conf: 0.91 },
+          { x: 495, y: 160, r: 52, cls: 1, conf: 0.86 },
+          { x: 650, y: 165, r: 50, cls: 0, conf: 0.89 },
+          { x: 255, y: 340, r: 55, cls: 1, conf: 0.83 },
+          { x: 530, y: 340, r: 54, cls: 0, conf: 0.93 }
+        ]
+      };
+
+      const canvas = document.getElementById("appleCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let mode = "batch";
+      let currentBatchKey = "mixed";
+      let uploadedImg = null;
+      let threshold = 0.50;
+      let camRunning = false;
+      let camRaf = null;
+      let conveyorItems = [];
+
+      function initConveyor() {
+        conveyorItems = [
+          { x: 100, y: 195, r: 54, cls: 0, conf: 0.94, speed: 1.9 },
+          { x: 310, y: 285, r: 56, cls: 1, conf: 0.88, speed: 1.9 },
+          { x: 520, y: 190, r: 52, cls: 0, conf: 0.92, speed: 1.9 },
+          { x: 730, y: 295, r: 55, cls: 0, conf: 0.90, speed: 1.9 }
+        ];
+      }
+
+      function drawApple(x, y, r, isFresh) {
+        ctx.save();
+        // Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(x + 6, y + r * 0.82, r * 0.82, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Body gradient
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.12, x, y, r * 1.05);
+        if (isFresh) {
+          grad.addColorStop(0, "#fb7185");
+          grad.addColorStop(0.45, "#dc2626");
+          grad.addColorStop(1, "#7f1d1d");
+        } else {
+          grad.addColorStop(0, "#a16207");
+          grad.addColorStop(0.5, "#713f12");
+          grad.addColorStop(1, "#3b1f0b");
+        }
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Specular highlight or bruise spots
+        if (isFresh) {
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.beginPath();
+          ctx.ellipse(x - r * 0.32, y - r * 0.3, r * 0.22, r * 0.13, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(38, 18, 8, 0.55)";
+          ctx.beginPath();
+          ctx.ellipse(x + r * 0.18, y + r * 0.12, r * 0.34, r * 0.24, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stem + leaf
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x, y - r + 4);
+        ctx.quadraticCurveTo(x + 4, y - r - 12, x + 9, y - r - 16);
+        ctx.stroke();
+
+        if (isFresh) {
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath();
+          ctx.ellipse(x - 12, y - r - 6, 13, 6, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBackdrop(isConveyor) {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = isConveyor ? "#1c1917" : "#23201d";
+        ctx.fillRect(0, 0, w, h);
+
+        if (isConveyor) {
+          ctx.fillStyle = "#292524";
+          ctx.fillRect(0, 85, w, h - 170);
+          ctx.strokeStyle = "rgba(255,255,255,0.08)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 85); ctx.lineTo(w, 85);
+          ctx.moveTo(0, h - 85); ctx.lineTo(w, h - 85);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.04)";
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 40) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 0; y < h; y += 40) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+        }
+      }
+
+      function drawDetections(items) {
+        items.forEach(function (item) {
+          const isFresh = item.cls === 0;
+          const color = isFresh ? "#22c55e" : "#f43f5e";
+          const x1 = item.x - item.r - 8;
+          const y1 = item.y - item.r - 12;
+          const bw = (item.r + 8) * 2;
+          const bh = (item.r + 10) * 2;
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x1, y1, bw, bh);
+
+          const label = (isFresh ? "Fresh Apple " : "Stale Apple ") + item.conf.toFixed(2);
+          ctx.font = "600 12px 'JetBrains Mono', monospace";
+          const tw = ctx.measureText(label).width + 12;
+          const ly = Math.max(0, y1 - 22);
+          ctx.fillStyle = color;
+          ctx.fillRect(x1, ly, tw, 22);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, x1 + 6, ly + 15);
+        });
+      }
+
+      function updateTelemetry(filtered) {
+        const freshCount = filtered.filter(function (i) { return i.cls === 0; }).length;
+        const staleCount = filtered.filter(function (i) { return i.cls === 1; }).length;
+        const total = filtered.length;
+        const rate = total > 0 ? Math.round((freshCount / total) * 100) : 0;
+
+        document.getElementById("kpiTotal").textContent = String(total);
+        document.getElementById("kpiFresh").textContent = String(freshCount);
+        document.getElementById("kpiStale").textContent = String(staleCount);
+        document.getElementById("kpiRate").textContent = rate + "%";
+        document.getElementById("meterLabel").textContent = rate + "% Fresh";
+        document.getElementById("meterFill").style.width = rate + "%";
+        document.getElementById("hudCount").textContent = "FRESH: " + freshCount + " | STALE: " + staleCount;
+
+        const tbody = document.getElementById("detTableBody");
+        if (total === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--ink-soft);">Tidak ada deteksi di atas threshold.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(function (it, idx) {
+            const isFresh = it.cls === 0;
+            return (
+              "<tr>" +
+              "<td>" + (idx + 1) + "</td>" +
+              '<td><span class="badge ' + (isFresh ? "fresh" : "stale") + '">' + (isFresh ? "Fresh Apple" : "Stale Apple") + "</span></td>" +
+              '<td style="font-family:\'JetBrains Mono\',monospace;">' + it.conf.toFixed(2) + "</td>" +
+              "<td>" + (isFresh ? "Lolos Sortir" : "Perlu Pisahkan") + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        const payload = {
+          success: true,
+          n_images: 1,
+          n_apple: total,
+          fa_apple: freshCount,
+          sa_apple: staleCount
+        };
+        document.getElementById("jsonBox").textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function renderBatch() {
+        let items = BATCHES[currentBatchKey];
+        if (uploadedImg) {
+          ctx.fillStyle = "#18181b";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / uploadedImg.width, canvas.height / uploadedImg.height);
+          const dw = uploadedImg.width * scale;
+          const dh = uploadedImg.height * scale;
+          const dx = (canvas.width - dw) / 2;
+          const dy = (canvas.height - dh) / 2;
+          ctx.drawImage(uploadedImg, dx, dy, dw, dh);
+          items = [
+            { x: Math.round(dx + dw * 0.34), y: Math.round(dy + dh * 0.48), r: Math.round(Math.min(dw, dh) * 0.2), cls: 0, conf: 0.93 },
+            { x: Math.round(dx + dw * 0.68), y: Math.round(dy + dh * 0.52), r: Math.round(Math.min(dw, dh) * 0.18), cls: 1, conf: 0.85 }
+          ];
+        } else {
+          drawBackdrop(false);
+          items.forEach(function (it) {
+            drawApple(it.x, it.y, it.r, it.cls === 0);
+          });
+        }
+
+        const filtered = items.filter(function (i) { return i.conf >= threshold; });
+        drawDetections(filtered);
+        updateTelemetry(filtered);
+      }
+
+      function stepCamera() {
+        if (!camRunning) return;
+        drawBackdrop(true);
+        conveyorItems.forEach(function (it) {
+          it.x += it.speed;
+          if (it.x > canvas.width + it.r + 30) {
+            it.x = -it.r - 20;
+            it.cls = Math.random() > 0.35 ? 0 : 1;
+            it.conf = Number((0.78 + Math.random() * 0.19).toFixed(2));
+          }
+          drawApple(it.x, it.y, it.r, it.cls === 0);
+        });
+
+        const visible = conveyorItems.filter(function (it) {
+          return it.x > 40 && it.x < canvas.width - 40 && it.conf >= threshold;
+        });
+        drawDetections(visible);
+        updateTelemetry(visible);
+
+        camRaf = requestAnimationFrame(stepCamera);
+      }
+
+      function stopCamera() {
+        camRunning = false;
+        if (camRaf) cancelAnimationFrame(camRaf);
+        camRaf = null;
+        const btn = document.getElementById("toggleCamBtn");
+        btn.textContent = "Mulai Stream Kamera";
+        btn.className = "btn-fresh";
+        document.getElementById("hudMode").className = "hud-chip";
+        document.getElementById("hudMode").textContent = "MODE: CAMERA IDLE";
+        document.getElementById("stageStatus").textContent = "Kamera Berhenti";
+        document.getElementById("stageStatus").style.color = "var(--ink-soft)";
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3000);
+      }
+
+      // Mode switch
+      document.querySelectorAll(".mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".mode-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          mode = btn.getAttribute("data-mode");
+          if (mode === "batch") {
+            stopCamera();
+            document.getElementById("batchControls").classList.remove("hidden");
+            document.getElementById("cameraControls").classList.add("hidden");
+            document.getElementById("stageTitle").textContent = "Inspeksi Gambar Batch";
+            document.getElementById("stageStatus").textContent = "Siap";
+            document.getElementById("stageStatus").style.color = "var(--fresh)";
+            document.getElementById("hudMode").textContent = "MODE: BATCH IMAGE";
+            renderBatch();
+          } else {
+            document.getElementById("batchControls").classList.add("hidden");
+            document.getElementById("cameraControls").classList.remove("hidden");
+            document.getElementById("stageTitle").textContent = "Real-Time Camera Inspection (/video_feed)";
+            initConveyor();
+            drawBackdrop(true);
+            conveyorItems.forEach(function (it) { drawApple(it.x, it.y, it.r, it.cls === 0); });
+            drawDetections(conveyorItems.filter(function (i) { return i.conf >= threshold; }));
+            updateTelemetry(conveyorItems.filter(function (i) { return i.conf >= threshold; }));
+            document.getElementById("hudMode").textContent = "MODE: CAMERA STANDBY";
+          }
+        });
+      });
+
+      // Toggle simulated camera stream
+      document.getElementById("toggleCamBtn").addEventListener("click", function () {
+        if (camRunning) {
+          stopCamera();
+        } else {
+          camRunning = true;
+          this.textContent = "Hentikan Stream";
+          this.className = "btn-primary";
+          document.getElementById("hudMode").className = "hud-chip live";
+          document.getElementById("hudMode").textContent = "LIVE · 30 FPS";
+          document.getElementById("stageStatus").textContent = "Streaming Aktif";
+          document.getElementById("stageStatus").style.color = "var(--stale)";
+          stepCamera();
+        }
+      });
+
+      // Preset buttons
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          uploadedImg = null;
+          currentBatchKey = btn.getAttribute("data-batch");
+          renderBatch();
+        });
+      });
+
+      // Upload image
+      const appleUpload = document.getElementById("appleUpload");
+      document.getElementById("uploadBtn").addEventListener("click", function () {
+        appleUpload.click();
+      });
+
+      appleUpload.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            uploadedImg = img;
+            document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+            renderBatch();
+            showToast("Foto apel dimuat untuk simulasi deteksi.");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Save snapshot
+      document.getElementById("saveSnapBtn").addEventListener("click", function () {
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = "apple-quality-preview.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("Snapshot hasil deteksi berhasil diunduh.");
+      });
+
+      // Confidence slider
+      document.getElementById("confSlider").addEventListener("input", function (e) {
+        threshold = parseFloat(e.target.value);
+        document.getElementById("confVal").textContent = threshold.toFixed(2);
+        if (mode === "batch") renderBatch();
+      });
+
+      // Download This Template button — routes through the lab README on GitHub
+      document.getElementById("downloadTemplateBtn").addEventListener("click", function () {
+        window.open("https://github.com/pyforgedev/pylabs/blob/main/labs/projects/apple-quality-detector/README.md#download", "_blank", "noopener");
+        showToast("Membuka opsi download di GitHub...");
+      });
+
+      renderBatch();
+    })();
+  </script>
+</body>
+</html>

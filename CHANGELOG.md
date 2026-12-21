@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `labs/projects/daily-quote`: the app moved to `app.html`; `index.html` is now a preview shell with device widths and a **Download This Template** button.
 
 ### Added
+- `labs/projects/apple-quality-detector`: Flask + YOLOv8 apple quality detector preview (AQUADATING team project, credits included); download routes through the lab README on GitHub to a request-access Drive ZIP.
+- `labs/projects/tomato-leaf-disease`: Flask + YOLOv11 tomato leaf disease detector preview (10 classes, team project, credits included); download routes through the lab README on GitHub to a request-access Drive ZIP.
 - `labs/projects/invers-matriks-kofaktor`: 3x3 matrix inverse calculator preview (Sarrus determinant, cofactor matrix, adjoint, A×A⁻¹=I verification, fraction/decimal toggle); download button routes through the lab README on GitHub to the Drive ZIP.
 - `labs/projects/naive-bayes-classifier`: interactive preview of a PHP + MySQL + Bootstrap naive Bayes applicant classifier (training dataset, test evaluation, probabilities, confusion matrix, prediction simulator); download button routes through the lab README on GitHub to the Drive ZIP.
 - `labs/projects/lsp-onlineshop`: interactive preview of a Vue 3 + Express + MySQL online shop (customer, admin, sub-admin roles; catalog, cart, checkout, transactions, dashboard, product/category management); download button routes through the lab README on GitHub to the Drive ZIP.
