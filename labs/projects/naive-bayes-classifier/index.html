@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naive Bayes Classifier | PyLabs Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #dde4ee;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --bad: #be123c;
+      --bad-soft: #fff1f2;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top PyLabs Preview Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #60a5fa;
+    }
+
+    .template-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .stack-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .laplace-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .download-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Sub Navigation */
+    .subnav {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0 24px;
+    }
+
+    .subnav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .app-label {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 24px 44px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .badge-bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 230px;
+      width: 100%;
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .cm-cell {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .cm-cell.good {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .cm-cell.err {
+      background: var(--bad-soft);
+      border-color: #fecdd3;
+    }
+
+    .cm-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cm-num {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Simulator Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .result-banner {
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .result-banner.accepted {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+    }
+
+    .result-banner.rejected {
+      background: var(--bad-soft);
+      border-color: #fecdd3;
+    }
+
+    .prob-bar-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prob-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .prob-fill-ok {
+      height: 100%;
+      background: #059669;
+      transition: width 0.25s ease;
+    }
+
+    .prob-fill-bad {
+      height: 100%;
+      background: #e11d48;
+      transition: width 0.25s ease;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer (Mandatory PyForgeDev Credit) */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .footer-credit strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .eval-grid, .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>PyLabs</span>
+      </div>
+      <span class="template-name">Naive Bayes Recruitment Classifier</span>
+      <span class="stack-pill">PHP · MySQL · Bootstrap</span>
+    </div>
+
+    <div class="topbar-right">
+      <label class="laplace-toggle">
+        <input type="checkbox" id="laplaceToggle" checked />
+        <span>Laplace Smoothing (+1)</span>
+      </label>
+
+      <button
+        type="button"
+        id="downloadTemplateBtn"
+        class="download-btn"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Download This Template</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="subnav" aria-label="Menu Naive Bayes">
+    <div class="subnav-inner">
+      <div class="app-label">Metode Naive Bayes · Seleksi Karyawan</div>
+      <div class="nav-tabs" id="navTabs">
+        <button type="button" class="nav-tab active" data-tab="train">Data Latih (20)</button>
+        <button type="button" class="nav-tab" data-tab="eval">Evaluasi Data Uji (10)</button>
+        <button type="button" class="nav-tab" data-tab="predict">Prediksi Pelamar Baru</button>
+        <button type="button" class="nav-tab" data-tab="probs">Tabel Probabilitas</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiRow"></section>
+    <section id="viewStage"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div>PyLabs Live Preview · Naive Bayes Recruitment Classifier (PHP + MySQL)</div>
+    <div class="footer-credit">Credit by <strong>PyForgeDev</strong></div>
+  </footer>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const TRAIN_DATA = [
+        { id: 1, jk: "L", usia: "2", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "B", kemampuan: "B", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 2, jk: "P", usia: "3", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "D", kemampuan: "A", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 3, jk: "L", usia: "1", pengalaman: "2", pendidikan: "SMK", wawancara: "A", kemampuan: "D", kesehatan: "Tidak Sehat", seleksi: "Diterima" },
+        { id: 4, jk: "P", usia: "2", pengalaman: "3", pendidikan: "SMK", wawancara: "C", kemampuan: "A", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 5, jk: "P", usia: "3", pengalaman: "3", pendidikan: "Sarjana Teknik Sipil", wawancara: "B", kemampuan: "D", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 6, jk: "P", usia: "1", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "C", kemampuan: "D", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 7, jk: "L", usia: "1", pengalaman: "2", pendidikan: "D3 Teknik Sipil", wawancara: "A", kemampuan: "A", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 8, jk: "P", usia: "1", pengalaman: "1", pendidikan: "D3 Teknik Sipil", wawancara: "D", kemampuan: "C", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 9, jk: "P", usia: "1", pengalaman: "3", pendidikan: "SMK", wawancara: "D", kemampuan: "A", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 10, jk: "L", usia: "1", pengalaman: "2", pendidikan: "SMK", wawancara: "B", kemampuan: "D", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 11, jk: "L", usia: "3", pengalaman: "1", pendidikan: "D3 Teknik Sipil", wawancara: "D", kemampuan: "A", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 12, jk: "L", usia: "1", pengalaman: "2", pendidikan: "D3 Teknik Sipil", wawancara: "C", kemampuan: "D", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 13, jk: "P", usia: "1", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "B", kemampuan: "C", kesehatan: "Tidak Sehat", seleksi: "Diterima" },
+        { id: 14, jk: "P", usia: "1", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "D", kemampuan: "B", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 15, jk: "P", usia: "2", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "A", kemampuan: "D", kesehatan: "Tidak Sehat", seleksi: "Diterima" },
+        { id: 16, jk: "P", usia: "1", pengalaman: "1", pendidikan: "D3 Teknik Sipil", wawancara: "C", kemampuan: "D", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 17, jk: "L", usia: "2", pengalaman: "1", pendidikan: "SMK", wawancara: "E", kemampuan: "E", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 18, jk: "P", usia: "1", pengalaman: "3", pendidikan: "SMK", wawancara: "D", kemampuan: "C", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 19, jk: "L", usia: "2", pengalaman: "3", pendidikan: "SMK", wawancara: "E", kemampuan: "D", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 20, jk: "P", usia: "1", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "B", kemampuan: "B", kesehatan: "Sehat", seleksi: "Diterima" }
+      ];
+
+      const TEST_DATA = [
+        { id: 21, jk: "P", usia: "1", pengalaman: "2", pendidikan: "SMK", wawancara: "D", kemampuan: "D", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 22, jk: "L", usia: "3", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "C", kemampuan: "E", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 23, jk: "P", usia: "1", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "E", kemampuan: "E", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 24, jk: "L", usia: "3", pengalaman: "2", pendidikan: "Sarjana Teknik Sipil", wawancara: "B", kemampuan: "C", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 25, jk: "L", usia: "1", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "E", kemampuan: "C", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 26, jk: "P", usia: "3", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "B", kemampuan: "E", kesehatan: "Sehat", seleksi: "Tidak Diterima" },
+        { id: 27, jk: "L", usia: "3", pengalaman: "2", pendidikan: "SMK", wawancara: "B", kemampuan: "C", kesehatan: "Sehat", seleksi: "Diterima" },
+        { id: 28, jk: "L", usia: "1", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "B", kemampuan: "B", kesehatan: "Tidak Sehat", seleksi: "Diterima" },
+        { id: 29, jk: "P", usia: "2", pengalaman: "1", pendidikan: "SMK", wawancara: "E", kemampuan: "D", kesehatan: "Tidak Sehat", seleksi: "Tidak Diterima" },
+        { id: 30, jk: "P", usia: "2", pengalaman: "3", pendidikan: "D3 Teknik Sipil", wawancara: "C", kemampuan: "B", kesehatan: "Tidak Sehat", seleksi: "Diterima" }
+      ];
+
+      const FEATURE_META = [
+        { key: "jk", label: "Jenis Kelamin", values: ["L", "P"] },
+        { key: "usia", label: "Usia (Kategori)", values: ["1", "2", "3"] },
+        { key: "pengalaman", label: "Pengalaman (Kategori)", values: ["1", "2", "3"] },
+        { key: "pendidikan", label: "Pendidikan", values: ["Sarjana Teknik Sipil", "D3 Teknik Sipil", "SMK"] },
+        { key: "wawancara", label: "Tes Wawancara", values: ["A", "B", "C", "D", "E"] },
+        { key: "kemampuan", label: "Tes Kemampuan", values: ["A", "B", "C", "D", "E"] },
+        { key: "kesehatan", label: "Tes Kesehatan", values: ["Sehat", "Tidak Sehat"] }
+      ];
+
+      const state = {
+        tab: "train",
+        laplace: true,
+        trainFilter: "all",
+        trainSearch: "",
+        simInput: {
+          jk: "L",
+          usia: "2",
+          pengalaman: "2",
+          pendidikan: "Sarjana Teknik Sipil",
+          wawancara: "B",
+          kemampuan: "B",
+          kesehatan: "Sehat"
+        }
+      };
+
+      const kpiRow = document.getElementById("kpiRow");
+      const viewStage = document.getElementById("viewStage");
+      const laplaceToggle = document.getElementById("laplaceToggle");
+      const toastBox = document.getElementById("toastBox");
+      let evalChart = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastBox.textContent = msg;
+        toastBox.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBox.classList.remove("show");
+        }, 2500);
+      }
+
+      function buildModel() {
+        const yesRows = TRAIN_DATA.filter(function (r) { return r.seleksi === "Diterima"; });
+        const noRows = TRAIN_DATA.filter(function (r) { return r.seleksi === "Tidak Diterima"; });
+        const total = TRAIN_DATA.length;
+        const pYes = yesRows.length / total;
+        const pNo = noRows.length / total;
+        const alpha = state.laplace ? 1 : 0;
+
+        const likelihoods = {};
+        FEATURE_META.forEach(function (f) {
+          likelihoods[f.key] = {};
+          const k = f.values.length;
+          f.values.forEach(function (val) {
+            const cYes = yesRows.filter(function (r) { return r[f.key] === val; }).length;
+            const cNo = noRows.filter(function (r) { return r[f.key] === val; }).length;
+            likelihoods[f.key][val] = {
+              cYes: cYes,
+              cNo: cNo,
+              pYes: (cYes + alpha) / (yesRows.length + alpha * k),
+              pNo: (cNo + alpha) / (noRows.length + alpha * k)
+            };
+          });
+        });
+
+        function predict(sample) {
+          let scoreYes = pYes;
+          let scoreNo = pNo;
+          const details = [];
+          FEATURE_META.forEach(function (f) {
+            const val = sample[f.key];
+            const entry = likelihoods[f.key][val] || { pYes: 0.0001, pNo: 0.0001 };
+            scoreYes *= entry.pYes;
+            scoreNo *= entry.pNo;
+            details.push({
+              label: f.label,
+              value: val,
+              pYes: entry.pYes,
+              pNo: entry.pNo
+            });
+          });
+          const denom = scoreYes + scoreNo;
+          const confYes = denom > 0 ? (scoreYes / denom) * 100 : 50;
+          const confNo = denom > 0 ? (scoreNo / denom) * 100 : 50;
+          const label = scoreYes >= scoreNo ? "Diterima" : "Tidak Diterima";
+          return { label: label, scoreYes: scoreYes, scoreNo: scoreNo, confYes: confYes, confNo: confNo, details: details };
+        }
+
+        const evalResults = TEST_DATA.map(function (row) {
+          const pred = predict(row);
+          return Object.assign({}, row, {
+            prediksi: pred.label,
+            confYes: pred.confYes,
+            confNo: pred.confNo,
+            koreksi: pred.label === row.seleksi ? "Benar" : "Salah"
+          });
+        });
+
+        const correct = evalResults.filter(function (r) { return r.koreksi === "Benar"; }).length;
+        const wrong = evalResults.length - correct;
+        const accuracy = (correct / evalResults.length) * 100;
+
+        return {
+          totalTrain: total,
+          yesCount: yesRows.length,
+          noCount: noRows.length,
+          pYes: pYes,
+          pNo: pNo,
+          likelihoods: likelihoods,
+          predict: predict,
+          evalResults: evalResults,
+          correct: correct,
+          wrong: wrong,
+          accuracy: accuracy
+        };
+      }
+
+      function renderKpis(model) {
+        kpiRow.innerHTML =
+          '<div class="kpi-card"><div class="kpi-label">Data Latih</div><div class="kpi-value">' + model.totalTrain + '</div><div class="kpi-sub">' + model.yesCount + " Diterima · " + model.noCount + " Ditolak</div></div>" +
+          '<div class="kpi-card"><div class="kpi-label">Data Uji</div><div class="kpi-value">' + model.evalResults.length + '</div><div class="kpi-sub">7 fitur kategorikal</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Prediksi Benar</div><div class="kpi-value" style="color:#047857;">' + model.correct + '</div><div class="kpi-sub">Sesuai label aktual</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Prediksi Salah</div><div class="kpi-value" style="color:#be123c;">' + model.wrong + '</div><div class="kpi-sub">Misklasifikasi uji</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Akurasi Model</div><div class="kpi-value" style="color:#1d4ed8;">' + model.accuracy.toFixed(0) + '%</div><div class="kpi-sub">' + (state.laplace ? "Laplace +1 aktif" : "Tanpa Laplace") + "</div></div>";
+      }
+
+      function renderTrainTab() {
+        const filtered = TRAIN_DATA.filter(function (r) {
+          const matchCls = state.trainFilter === "all" || r.seleksi === state.trainFilter;
+          const q = state.trainSearch.trim().toLowerCase();
+          const matchQ = !q || JSON.stringify(r).toLowerCase().includes(q);
+          return matchCls && matchQ;
+        });
+
+        const rowsHtml = filtered.map(function (r) {
+          const cls = r.seleksi === "Diterima" ? "badge-ok" : "badge-bad";
+          return "<tr><td>#" + r.id + "</td><td>" + r.jk + "</td><td>" + r.usia + "</td><td>" + r.pengalaman + "</td><td>" + r.pendidikan + "</td><td>" + r.wawancara + "</td><td>" + r.kemampuan + "</td><td>" + r.kesehatan + '</td><td><span class="badge ' + cls + '">' + r.seleksi + "</span></td></tr>";
+        }).join("");
+
+        viewStage.innerHTML =
+          '<div class="section-head">' +
+            '<div><h1 class="section-title">Dataset Latih Pelamar (datalatih)</h1><p class="section-desc">20 data historis seleksi karyawan yang dipakai menghitung probabilitas prior dan likelihood Naive Bayes.</p></div>' +
+            '<button type="button" class="btn btn-primary" id="runBayesBtn">Hitung Probabilitas &amp; Evaluasi</button>' +
+          "</div>" +
+          '<div class="card">' +
+            '<div class="toolbar-row">' +
+              '<div class="pill-group">' +
+                '<button type="button" class="pill-btn ' + (state.trainFilter === "all" ? "active" : "") + '" data-tf="all">Semua (20)</button>' +
+                '<button type="button" class="pill-btn ' + (state.trainFilter === "Diterima" ? "active" : "") + '" data-tf="Diterima">Diterima (12)</button>' +
+                '<button type="button" class="pill-btn ' + (state.trainFilter === "Tidak Diterima" ? "active" : "") + '" data-tf="Tidak Diterima">Tidak Diterima (8)</button>' +
+              "</div>" +
+              '<input type="search" id="trainSearch" class="search-input" placeholder="Cari pendidikan, ID, nilai..." value="' + state.trainSearch.replace(/"/g, "&quot;") + '" />' +
+            "</div>" +
+            '<div class="table-wrap"><table><thead><tr><th>ID</th><th>JK</th><th>Usia</th><th>Pengalaman</th><th>Pendidikan</th><th>Wawancara</th><th>Kemampuan</th><th>Kesehatan</th><th>Seleksi</th></tr></thead><tbody>' + rowsHtml + "</tbody></table></div>" +
+          "</div>";
+
+        document.getElementById("runBayesBtn").addEventListener("click", function () {
+          state.tab = "eval";
+          showToast("Perhitungan Naive Bayes selesai dijalankan pada 10 data uji.");
+          render();
+        });
+
+        viewStage.querySelectorAll("[data-tf]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.trainFilter = btn.getAttribute("data-tf");
+            render();
+          });
+        });
+
+        const sInput = document.getElementById("trainSearch");
+        sInput.addEventListener("input", function () {
+          state.trainSearch = sInput.value;
+          render();
+          const ref = document.getElementById("trainSearch");
+          if (ref) {
+            ref.focus();
+            ref.setSelectionRange(ref.value.length, ref.value.length);
+          }
+        });
+      }
+
+      function renderEvalTab(model) {
+        let tp = 0, tn = 0, fp = 0, fn = 0;
+        model.evalResults.forEach(function (r) {
+          if (r.seleksi === "Diterima" && r.prediksi === "Diterima") tp++;
+          else if (r.seleksi === "Tidak Diterima" && r.prediksi === "Tidak Diterima") tn++;
+          else if (r.seleksi === "Tidak Diterima" && r.prediksi === "Diterima") fp++;
+          else fn++;
+        });
+
+        const rowsHtml = model.evalResults.map(function (r) {
+          const pCls = r.prediksi === "Diterima" ? "badge-ok" : "badge-bad";
+          const aCls = r.seleksi === "Diterima" ? "badge-ok" : "badge-bad";
+          const kCls = r.koreksi === "Benar" ? "badge-ok" : "badge-bad";
+          return "<tr><td>#" + r.id + "</td><td>" + r.jk + "</td><td>" + r.usia + "</td><td>" + r.pengalaman + "</td><td>" + r.pendidikan + "</td><td>" + r.wawancara + "/" + r.kemampuan + "</td><td>" + r.kesehatan + '</td><td><span class="badge ' + pCls + '">' + r.prediksi + '</span> <span style="font-family:JetBrains Mono,monospace;font-size:11px;color:#475569;">(' + (r.prediksi === "Diterima" ? r.confYes : r.confNo).toFixed(1) + '%)</span></td><td><span class="badge ' + aCls + '">' + r.seleksi + '</span></td><td><span class="badge ' + kCls + '">' + r.koreksi + "</span></td></tr>";
+        }).join("");
+
+        viewStage.innerHTML =
+          '<div class="section-head"><div><h1 class="section-title">Hasil Evaluasi Data Uji (Bayes.php)</h1><p class="section-desc">Perbandingan prediksi Naive Bayes terhadap 10 data uji aktual lengkap dengan confusion matrix.</p></div></div>' +
+          '<div class="eval-grid">' +
+            '<div class="card"><h3 style="font-size:15px;margin-bottom:10px;">Probabilitas Diterima per ID Pelamar (%)</h3><div class="chart-box"><canvas id="evalChart"></canvas></div></div>' +
+            '<div class="card"><h3 style="font-size:15px;">Confusion Matrix (n = 10)</h3>' +
+              '<div class="cm-grid">' +
+                '<div class="cm-cell good"><div class="cm-label">True Positive (Diterima = Benar)</div><div class="cm-num">' + tp + "</div></div>" +
+                '<div class="cm-cell err"><div class="cm-label">False Positive (Prediksi Diterima)</div><div class="cm-num">' + fp + "</div></div>" +
+                '<div class="cm-cell err"><div class="cm-label">False Negative (Prediksi Ditolak)</div><div class="cm-num">' + fn + "</div></div>" +
+                '<div class="cm-cell good"><div class="cm-label">True Negative (Ditolak = Benar)</div><div class="cm-num">' + tn + "</div></div>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="card table-wrap"><table><thead><tr><th>ID</th><th>JK</th><th>Usia</th><th>Peng.</th><th>Pendidikan</th><th>Waw/Kem</th><th>Kesehatan</th><th>Prediksi Program</th><th>Seleksi Aktual</th><th>Kecocokan</th></tr></thead><tbody>' + rowsHtml + "</tbody></table></div>";
+
+        if (typeof Chart !== "undefined") {
+          const ctx = document.getElementById("evalChart");
+          if (evalChart) evalChart.destroy();
+          evalChart = new Chart(ctx, {
+            type: "bar",
+            data: {
+              labels: model.evalResults.map(function (r) { return "#" + r.id; }),
+              datasets: [{
+                label: "P(Diterima | X) %",
+                data: model.evalResults.map(function (r) { return Number(r.confYes.toFixed(1)); }),
+                backgroundColor: model.evalResults.map(function (r) { return r.koreksi === "Benar" ? "#1d4ed8" : "#e11d48"; }),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { beginAtZero: true, max: 100 } }
+            }
+          });
+        }
+      }
+
+      function renderPredictTab(model) {
+        const res = model.predict(state.simInput);
+        const isAcc = res.label === "Diterima";
+
+        const formFields = FEATURE_META.map(function (f) {
+          const opts = f.values.map(function (v) {
+            return '<option value="' + v + '" ' + (state.simInput[f.key] === v ? "selected" : "") + ">" + v + "</option>";
+          }).join("");
+          return '<div class="field"><label for="sim_' + f.key + '">' + f.label + '</label><select id="sim_' + f.key + '" data-sim-key="' + f.key + '">' + opts + "</select></div>";
+        }).join("");
+
+        const detailRows = res.details.map(function (d) {
+          return "<tr><td>" + d.label + "</td><td><strong>" + d.value + '</strong></td><td style="font-family:JetBrains Mono,monospace;">' + d.pYes.toFixed(4) + '</td><td style="font-family:JetBrains Mono,monospace;">' + d.pNo.toFixed(4) + "</td></tr>";
+        }).join("");
+
+        viewStage.innerHTML =
+          '<div class="section-head"><div><h1 class="section-title">Simulasi Prediksi Pelamar Baru</h1><p class="section-desc">Ubah parameter kandidat di bawah untuk menghitung probabilitas posterior Naive Bayes secara langsung.</p></div></div>' +
+          '<div class="sim-grid">' +
+            '<div class="card"><h3 style="font-size:15px;margin-bottom:14px;">Profil Kandidat</h3><div class="form-grid">' + formFields + "</div></div>" +
+            '<div class="card">' +
+              '<div class="result-banner ' + (isAcc ? "accepted" : "rejected") + '">' +
+                '<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#475569;">Keputusan Prediksi</div>' +
+                '<div style="font-size:24px;font-weight:700;margin-top:4px;color:' + (isAcc ? "#047857" : "#be123c") + ';">' + res.label + "</div>" +
+                '<div class="prob-bar-wrap">' +
+                  '<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>P(Diterima | X)</span><strong>' + res.confYes.toFixed(2) + '%</strong></div><div class="prob-track"><div class="prob-fill-ok" style="width:' + res.confYes.toFixed(1) + '%;"></div></div></div>' +
+                  '<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>P(Tidak Diterima | X)</span><strong>' + res.confNo.toFixed(2) + '%</strong></div><div class="prob-track"><div class="prob-fill-bad" style="width:' + res.confNo.toFixed(1) + '%;"></div></div></div>' +
+                "</div>" +
+              "</div>" +
+              '<div class="table-wrap"><table><thead><tr><th>Fitur</th><th>Nilai</th><th>P(x | Diterima)</th><th>P(x | Ditolak)</th></tr></thead><tbody>' + detailRows + "</tbody></table></div>" +
+            "</div>" +
+          "</div>";
+
+        viewStage.querySelectorAll("[data-sim-key]").forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            state.simInput[sel.getAttribute("data-sim-key")] = sel.value;
+            render();
+          });
+        });
+      }
+
+      function renderProbsTab(model) {
+        const rows = [];
+        FEATURE_META.forEach(function (f) {
+          f.values.forEach(function (v) {
+            const e = model.likelihoods[f.key][v];
+            rows.push("<tr><td><strong>" + f.label + "</strong></td><td>" + v + "</td><td>" + e.cYes + " / " + model.yesCount + '</td><td style="font-family:JetBrains Mono,monospace;">' + e.pYes.toFixed(4) + "</td><td>" + e.cNo + " / " + model.noCount + '</td><td style="font-family:JetBrains Mono,monospace;">' + e.pNo.toFixed(4) + "</td></tr>");
+          });
+        });
+
+        viewStage.innerHTML =
+          '<div class="section-head"><div><h1 class="section-title">Tabel Likelihood Kondisional</h1><p class="section-desc">Prior: P(Diterima) = ' + model.pYes.toFixed(2) + " (" + model.yesCount + "/20) · P(Tidak Diterima) = " + model.pNo.toFixed(2) + " (" + model.noCount + "/20).</p></div></div>" +
+          '<div class="card table-wrap"><table><thead><tr><th>Fitur</th><th>Kategori</th><th>Frekuensi Diterima</th><th>P(x | Diterima)</th><th>Frekuensi Ditolak</th><th>P(x | Tidak Diterima)</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>";
+      }
+
+      function render() {
+        document.querySelectorAll("#navTabs [data-tab]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === state.tab);
+        });
+        const model = buildModel();
+        renderKpis(model);
+        if (state.tab === "train") renderTrainTab();
+        else if (state.tab === "eval") renderEvalTab(model);
+        else if (state.tab === "predict") renderPredictTab(model);
+        else if (state.tab === "probs") renderProbsTab(model);
+      }
+
+      document.querySelectorAll("#navTabs [data-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.tab = btn.getAttribute("data-tab");
+          render();
+        });
+      });
+
+      laplaceToggle.addEventListener("change", function () {
+        state.laplace = laplaceToggle.checked;
+        render();
+        showToast(state.laplace ? "Laplace Smoothing (+1) diaktifkan." : "Laplace Smoothing dimatikan.");
+      });
+
+      // Download This Template button — routes through the lab README on GitHub
+      const downloadBtn = document.getElementById("downloadTemplateBtn");
+      downloadBtn.addEventListener("click", function () {
+        window.open("https://github.com/pyforgedev/pylabs/blob/main/labs/projects/naive-bayes-classifier/README.md#download", "_blank", "noopener");
+        showToast("Membuka opsi download di GitHub...");
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

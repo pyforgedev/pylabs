@@ -12,6 +12,7 @@ Labs, templates, and experiments. A small monorepo managed with [uv](https://doc
 | Lab | Kind | Description | Preview | Source |
 |---|---|---|---|---|
 | [medshop](labs/projects/medshop/) | project | Health-supplies storefront, PHP + MySQL, Docker-ready | [Live preview](https://pyforgedev.github.io/pylabs/projects/medshop/) · [index.html](labs/projects/medshop/index.html) | [Download](labs/projects/medshop/README.md#download) |
+| [naive-bayes-classifier](labs/projects/naive-bayes-classifier/) | project | PHP + MySQL naive Bayes applicant classifier walkthrough | [Live preview](https://pyforgedev.github.io/pylabs/projects/naive-bayes-classifier/) | [Download](labs/projects/naive-bayes-classifier/README.md#download) |
 | [daily-quote](labs/projects/daily-quote/) | project | Single-file quote generator with history and export | [Live preview](https://pyforgedev.github.io/pylabs/projects/daily-quote/) | [Download](labs/projects/daily-quote/README.md#download) |
 | [faceforge-ai](labs/projects/faceforge-ai/) | project | Batch face classification demo with queue and history | [Live preview](https://pyforgedev.github.io/pylabs/projects/faceforge-ai/) | [Download](labs/projects/faceforge-ai/README.md#download) |
 | [konverter-suhu](labs/projects/konverter-suhu/) | project | Kotlin/Compose temperature converter preview: stateful, stateless, two-way | [Live preview](https://pyforgedev.github.io/pylabs/projects/konverter-suhu/) | [Download](labs/projects/konverter-suhu/README.md#download) |
