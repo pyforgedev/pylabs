@@ -12,6 +12,7 @@ Labs, templates, and experiments. A small monorepo managed with [uv](https://doc
 | Lab | Kind | Description | Preview | Source |
 |---|---|---|---|---|
 | [medshop](labs/projects/medshop/) | project | Health-supplies storefront, PHP + MySQL, Docker-ready | [Live preview](https://pyforgedev.github.io/pylabs/projects/medshop/) · [index.html](labs/projects/medshop/index.html) | [Download](labs/projects/medshop/README.md#download) |
+| [daily-quote](labs/projects/daily-quote/) | project | Single-file quote generator with history and export | [Live preview](https://pyforgedev.github.io/pylabs/projects/daily-quote/) | [Download](labs/projects/daily-quote/README.md#download) |
 | [portfolio](labs/templates/portfolio/) | template | Four single-file portfolio templates with a preview gallery | [Live gallery](https://pyforgedev.github.io/pylabs/templates/portfolio/) | [Download](labs/templates/portfolio/README.md#download) |
 | [error-pages](labs/templates/error-pages/) | template | Two single-file error page templates with a preview gallery | [Live gallery](https://pyforgedev.github.io/pylabs/templates/error-pages/) | [Download](labs/templates/error-pages/README.md#download) |
 
